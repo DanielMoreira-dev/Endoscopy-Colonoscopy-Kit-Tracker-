@@ -4,7 +4,7 @@
 
 Aplicação web desenvolvida para apoiar a montagem diária, o controle de lacres, o fluxo de consumo/reposição de medicamentos e a passagem de plantão de **25 caixas padronizadas (01 a 25)** de Endoscopia Digestiva Alta (EDA) e Colonoscopia.
 
-> **Acesso ao sistema:** [https://danielmoreira-dev.github.io/Caixas-EDA/](https://danielmoreira-dev.github.io/Caixas-EDA/)
+> **Acesso ao sistema:** [https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/](https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/)
 
 ---
 
