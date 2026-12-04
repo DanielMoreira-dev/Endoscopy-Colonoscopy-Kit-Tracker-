@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Caixas EDA / Colonoscopia - HC Bauru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ================= IMPRESSÃO FICHA DE DÉBITO (2 MODOS: A5 DUPLO DEITADO VS A4 CONFERÊNCIA) ================= */
+    #printArea { display: none; }
+    #dynamicPrintPageRule { display: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff;
+        color: #000000;
+        font-family: Arial, Helvetica, sans-serif;
+        box-sizing: border-box;
+      }
+
+      /* MODO 1: FICHA NOVA (2 FICHAS LADO A LADO EM A4 DEITADO / PAISAGEM) */
+      #printArea.print-mode-blank {
+        display: grid !important;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 6mm;
+        height: 198mm;
+        padding: 3mm 4mm;
+        align-items: stretch;
+      }
+      #printArea.print-mode-blank .hc-cut-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-left: 1.5px dashed #64748b;
+        padding-left: 1mm;
+        position: relative;
+      }
+      #printArea.print-mode-blank .hc-cut-col span {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 7.5px;
+        font-weight: 700;
+        color: #475569;
+        letter-spacing: 0.8px;
+        background: #fff;
+        padding: 4px 0;
+      }
+      #printArea.print-mode-blank .hc-slip {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        height: 100%;
+      }
+      #printArea.print-mode-blank .hc-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4px;
+        margin-bottom: 5px;
+      }
+      #printArea.print-mode-blank .hc-logo { font-weight: 900; font-size: 13px; letter-spacing: -0.5px; line-height: 1; color: #0f172a; }
+      #printArea.print-mode-blank .hc-logo small { display: block; font-size: 6px; font-weight: 700; }
+      #printArea.print-mode-blank .hc-title { text-align: center; font-weight: 800; font-size: 9.5px; color: #0f172a; line-height: 1.15; }
+      #printArea.print-mode-blank .hc-title div { font-size: 8px; font-weight: 700; }
+      #printArea.print-mode-blank .hc-top-grid {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 5px;
+        margin-bottom: 5px;
+        align-items: stretch;
+      }
+      #printArea.print-mode-blank .hc-patient-box {
+        border: 1px solid #1e293b;
+        border-radius: 2px;
+        padding: 4px 6px;
+        font-size: 7.8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      #printArea.print-mode-blank .hc-p-header {
+        border-bottom: 1px solid #334155;
+        padding-bottom: 2px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 3px;
+        white-space: nowrap;
+      }
+      #printArea.print-mode-blank .hc-p-row { display: flex; align-items: baseline; gap: 3px; }
+      #printArea.print-mode-blank .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
+      #printArea.print-mode-blank .hc-p-line {
+        flex: 1;
+        border-bottom: 1px solid #334155;
+        height: 11px;
+        padding-left: 2px;
+        font-family: "Courier New", monospace;
+        font-weight: 700;
+        font-size: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #printArea.print-mode-blank .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: 7.8px; white-space: nowrap; }
+      #printArea.print-mode-blank .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
+      #printArea.print-mode-blank .hc-date-line { text-align: center; font-size: 7.5px; font-weight: 700; margin-bottom: 2px; }
+      #printArea.print-mode-blank .hc-date-line span { display: block; font-size: 9.5px; margin-top: 1px; letter-spacing: 0.5px; }
+      #printArea.print-mode-blank .hc-seal-tbl { width: 100%; border-collapse: collapse; }
+      #printArea.print-mode-blank .hc-seal-tbl td { border: 1px solid #1e293b; padding: 3px 4px; font-size: 7.5px; font-weight: 700; }
+      #printArea.print-mode-blank .hc-seal-tbl td.lbl { background: #f1f5f9; width: 44%; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
+      #printArea.print-mode-blank .hc-seal-tbl td.val { font-family: "Courier New", monospace; font-size: 10px; text-align: center; }
+      #printArea.print-mode-blank .hc-strip-title {
+        background: #1e293b;
+        color: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        text-align: center;
+        font-weight: 800;
+        font-size: 8px;
+        padding: 2px;
+        border: 1px solid #1e293b;
+      }
+      #printArea.print-mode-blank .hc-strip-grid {
+        border: 1px solid #1e293b;
+        border-top: none;
+        padding: 3.5px 5px;
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        gap: 2.5px;
+        font-size: 8px;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      #printArea.print-mode-blank .hc-chk-item { display: flex; align-items: center; gap: 2px; }
+      #printArea.print-mode-blank .hc-chk-sq {
+        width: 8.5px;
+        height: 8.5px;
+        border: 1px solid #1e293b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 7px;
+        font-weight: 900;
+      }
+      #printArea.print-mode-blank .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 7.3px; }
+      #printArea.print-mode-blank .hc-med-tbl th {
+        background: #e2e8f0;
+        color: #0f172a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border: 1px solid #1e293b;
+        padding: 2.5px 3px;
+        font-size: 7px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      #printArea.print-mode-blank .hc-med-tbl td { border: 1px solid #1e293b; padding: 2px 3px; vertical-align: middle; height: 18px; }
+      #printArea.print-mode-blank .hc-barcode-svg { display: block; margin: 0 auto; width: 52px; height: 12px; }
+      #printArea.print-mode-blank .hc-sign { margin-top: 14mm; text-align: center; font-size: 7.5px; font-weight: 700; line-height: 1.15; }
+      #printArea.print-mode-blank .hc-sign-line { width: 200px; border-top: 1px solid #1e293b; margin: 0 auto 2px auto; padding-top: 3px; }
+
+      /* MODO 2: CÓPIA DE CONFERÊNCIA (1 FOLHA A4 RETRATO GRANDE E COMPLETA) */
+      #printArea.print-mode-conference {
+        display: block !important;
+        padding: 5mm 8mm;
+      }
+      #printArea.print-mode-conference .hc-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+      #printArea.print-mode-conference .hc-logo { font-weight: 900; font-size: 18px; letter-spacing: -0.5px; line-height: 1.05; color: #0f172a; }
+      #printArea.print-mode-conference .hc-logo small { display: block; font-size: 8px; font-weight: 700; letter-spacing: 0.3px; }
+      #printArea.print-mode-conference .hc-title { text-align: center; font-weight: 800; font-size: 12.5px; color: #0f172a; }
+      #printArea.print-mode-conference .hc-title div { font-size: 10.5px; font-weight: 700; margin-top: 1px; }
+      #printArea.print-mode-conference .hc-top-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 10px;
+        margin-bottom: 8px;
+        align-items: stretch;
+      }
+      #printArea.print-mode-conference .hc-patient-box {
+        border: 1px solid #1e293b;
+        border-radius: 3px;
+        padding: 7px 10px;
+        font-size: 9.5px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      #printArea.print-mode-conference .hc-p-header {
+        border-bottom: 1px solid #334155;
+        padding-bottom: 3px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      #printArea.print-mode-conference .hc-p-row { display: flex; align-items: baseline; gap: 5px; }
+      #printArea.print-mode-conference .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
+      #printArea.print-mode-conference .hc-p-line {
+        flex: 1;
+        border-bottom: 1px solid #334155;
+        height: 13px;
+        padding-left: 3px;
+        font-family: "Courier New", monospace;
+        font-weight: 700;
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #printArea.print-mode-conference .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: 10px; white-space: nowrap; }
+      #printArea.print-mode-conference .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
+      #printArea.print-mode-conference .hc-date-line { text-align: center; font-size: 9.5px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+      #printArea.print-mode-conference .hc-date-line span { display: block; font-size: 12.5px; margin-top: 2px; letter-spacing: 1px; }
+      #printArea.print-mode-conference .hc-seal-tbl { width: 100%; border-collapse: collapse; }
+      #printArea.print-mode-conference .hc-seal-tbl td { border: 1px solid #1e293b; padding: 4.5px 6px; font-size: 9.5px; font-weight: 700; }
+      #printArea.print-mode-conference .hc-seal-tbl td.lbl { background: #f1f5f9; width: 42%; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea.print-mode-conference .hc-seal-tbl td.val { font-family: "Courier New", monospace; font-size: 13.5px; text-align: center; }
+      #printArea.print-mode-conference .hc-strip-title {
+        background: #1e293b;
+        color: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        text-align: center;
+        font-weight: 800;
+        font-size: 10.5px;
+        padding: 3px;
+        border: 1px solid #1e293b;
+        letter-spacing: 0.4px;
+      }
+      #printArea.print-mode-conference .hc-strip-grid {
+        border: 1px solid #1e293b;
+        border-top: none;
+        padding: 5px 8px;
+        display: grid;
+        grid-template-columns: repeat(13, 1fr);
+        gap: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      #printArea.print-mode-conference .hc-chk-item { display: flex; align-items: center; gap: 3px; }
+      #printArea.print-mode-conference .hc-chk-sq {
+        width: 11px;
+        height: 11px;
+        border: 1px solid #1e293b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 900;
+      }
+      #printArea.print-mode-conference .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5px; }
+      #printArea.print-mode-conference .hc-med-tbl th {
+        background: #e2e8f0;
+        color: #0f172a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border: 1px solid #1e293b;
+        padding: 3.5px 6px;
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      #printArea.print-mode-conference .hc-med-tbl td { border: 1px solid #1e293b; padding: 2.5px 6px; vertical-align: middle; height: 22px; }
+      #printArea.print-mode-conference .hc-barcode-svg { display: block; margin: 0 auto; width: 74px; height: 15px; }
+      #printArea.print-mode-conference .hc-sign { margin-top: 22px; text-align: center; font-size: 9.5px; font-weight: 700; color: #0f172a; }
+      #printArea.print-mode-conference .hc-sign-line { width: 270px; border-top: 1px solid #1e293b; margin: 0 auto 3px auto; padding-top: 4px; }
+    }
+  </style>
+  <style id="dynamicPrintPageRule"></style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Barra Superior -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-500/20 border border-emerald-400/40 p-2 rounded-xl text-emerald-300 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base font-bold tracking-tight leading-tight">
+              Controle de Caixas EDA / Colonoscopia
+            </h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
+              01 a 25
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
+            <span>Farmácia Hospitalar • HC Bauru</span>
+            <button onclick="openConfigModal()" id="syncBadge"
+              class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Conectar Planilha
+            </button>
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegação e Ações Rápidas -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl">
+          <button id="tabPainelBtn" onclick="switchTab('painel')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow">
+            Painel das 25 Caixas
+          </button>
+          <button id="tabHistoricoBtn" onclick="switchTab('historico')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60 flex items-center gap-1.5">
+            <span>Histórico / Plantão</span>
+            <span id="historyCountBadge" class="text-[11px] bg-slate-700 text-slate-200 px-1.5 py-0.5 rounded-md">0</span>
+          </button>
+        </nav>
+
+        <button onclick="syncFromCloud(false)" title="Atualizar dados dos outros computadores"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1">
+          <span>🔄 Sincronizar</span>
+        </button>
+
+        <button onclick="openPrintModal(0)" title="Imprimir Ficha de Débito A4"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1">
+          <span>🖨️ Ficha A4</span>
+        </button>
+
+        <button type="button" onclick="toggleCreatorMode()" id="creatorGearBtn" aria-label="Modo Criador"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          ⚙️
+        </button>
+
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Flutuante -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4">
+
+    <!-- Banner de Configuração Pendente -->
+    <div id="configBanner" class="mb-4 bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div class="text-xs text-amber-950">
+        <strong>Sincronização entre os 4 PCs não conectada:</strong> Cole o link <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> do Google Apps Script.
+      </div>
+      <button onclick="openConfigModal()"
+        class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition">
+        Colar Link Agora
+      </button>
+    </div>
+
+    <!-- ================= ABA 1: PAINEL DAS 25 CAIXAS ================= -->
+    <section id="viewPainel" class="space-y-4">
+
+      <!-- Resumo Rápido Compacto -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl px-4 py-3 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total de Caixas</p>
+            <p class="text-xs text-slate-400">Kit padrão EDA</p>
+          </div>
+          <p class="text-2xl font-extrabold text-slate-900">25</p>
+        </div>
+        <div class="bg-white rounded-xl px-4 py-3 border border-emerald-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Prontas</p>
+            <p class="text-xs text-emerald-600/80">Lacradas e completas</p>
+          </div>
+          <p id="statProntas" class="text-2xl font-extrabold text-emerald-600">25</p>
+        </div>
+        <div class="bg-white rounded-xl px-4 py-3 border border-amber-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Com Pendências</p>
+            <p class="text-xs text-amber-600/80">Aguardando reposição</p>
+          </div>
+          <p id="statPendentes" class="text-2xl font-extrabold text-amber-600">0</p>
+        </div>
+        <div class="bg-white rounded-xl px-4 py-3 border border-rose-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Controlados a Repor</p>
+            <p class="text-xs text-rose-600/80">Portaria 344</p>
+          </div>
+          <p id="statControlados" class="text-2xl font-extrabold text-rose-600">0</p>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros e Busca -->
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-2.5 md:items-center md:justify-between">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setFilter('prontas')" id="filter-prontas"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white transition">
+            Prontas
+          </button>
+          <button onclick="setFilter('pendentes')" id="filter-pendentes"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Com Pendências
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="searchInput" type="text" oninput="renderBoxesGrid()"
+            placeholder="Buscar caixa, lacre ou paciente..."
+            class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+        </div>
+      </div>
+
+      <!-- Grid Compacto das 25 Caixas (5 colunas no desktop = 5x5 visível de uma vez) -->
+      <div id="boxesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
+    </section>
+
+    <!-- ================= ABA 2: HISTÓRICO / PASSAGEM DE PLANTÃO ================= -->
+    <section id="viewHistorico" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Histórico de Movimentações &amp; Passagem de Plantão</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Rastreabilidade completa: quem atualizou, paciente, médico, lacres e medicamentos utilizados.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportCSV()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            Exportar Histórico de Consumo para CSV (EXCEL) - Leitura Simples
+          </button>
+
+          <div id="creatorRestrictedControls" class="hidden flex flex-wrap items-center gap-2">
+            <button onclick="exportBackupJSON()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+              Backup JSON
+            </button>
+
+            <label class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 cursor-pointer transition">
+              Restaurar JSON
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtro de Histórico -->
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center sm:justify-between">
+          <div class="flex items-center gap-2 flex-wrap text-xs text-slate-600">
+            <span class="font-semibold text-slate-800">Legenda:</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">Controlado (Portaria 344)</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">Medicação Geral</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Troca de Lacre</span>
+          </div>
+          <input id="historySearchInput" type="text" oninput="renderHistoryList()"
+            placeholder="Filtrar por caixa, paciente, item, lacre ou usuário..."
+            class="w-full sm:w-80 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end text-xs">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Data Inicial</label>
+            <input id="historyDateFrom" type="date" onchange="renderHistoryList()"
+              class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Data Final</label>
+            <input id="historyDateTo" type="date" onchange="renderHistoryList()"
+              class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Selecionar Filtro</label>
+            <select id="historyTypeSelect" onchange="renderHistoryList()"
+              class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="todos">Todos os registros</option>
+              <option value="consumo">Consumo / Reposição</option>
+              <option value="lacre">Troca de Lacre / Conferência Mensal</option>
+              <option value="pronta">Status: Pronta</option>
+              <option value="pendente">Status: Com Pendências</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <select id="historyBoxSelect" onchange="renderHistoryList()"
+              class="flex-1 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="todas">Todas as caixas</option>
+            </select>
+            <button type="button" onclick="clearHistoryFilters()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition shrink-0">
+              Limpar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Movimentações -->
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL DE REGISTRO DE CONSUMO E REPOSIÇÃO ================= -->
+  <div id="boxModal" class="fixed inset-0 z-40 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-4xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-2 sm:my-6">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="modalBoxBadge" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-sm">
+              CAIXA 02
+            </span>
+            <h3 class="text-base sm:text-lg font-bold">Ficha de Débito / Reposição EDA &amp; Colonoscopia</h3>
+          </div>
+          <p id="modalExampleBanner" class="hidden text-xs text-amber-300 mt-1">
+            * Exemplo pré-carregado da ficha (você pode editar, dar baixa na reposição ou registrar um novo paciente).
+          </p>
+        </div>
+        <button onclick="closeBoxModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Fechar">
+          ✕
+        </button>
+      </div>
+
+      <form id="boxForm" onsubmit="saveBoxRecord(event)" class="p-4 sm:p-6 space-y-5">
+        <input type="hidden" id="formBoxNumber" />
+
+        <!-- Seletor de Modo: Consumo em Procedimento vs Apenas Troca de Lacre -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-200/80 p-1.5 rounded-2xl">
+          <button type="button" id="modeBtnConsumo" onclick="setOperationMode('consumo')"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow transition">
+            💊 Consumo / Reposição
+          </button>
+          <button type="button" id="modeBtnLacre" onclick="setOperationMode('lacre')"
+            class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            🔒 Troca de Lacre / Conferência Mensal
+          </button>
+        </div>
+
+        <!-- Bloco 1: Controle de Lacres (Amarelo e Vermelho) -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">1. Controle de Lacres da Caixa</h4>
+            <span class="text-xs text-slate-500">Informe o lacre rompido e o novo lacre ao fechar</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Lacre Amarelo -->
+            <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-600"></span>
+                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Lacre Amarelo</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-900/80 mb-1">Anterior (Rompido)</label>
+                  <input type="text" id="lacreAmareloAnterior" placeholder="Ex: 1922484"
+                    class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-amber-900/80 mb-1">Novo Lacre (Fechamento)</label>
+                  <input type="text" id="lacreAmareloNovo" placeholder="Novo nº amarelo"
+                    class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-amber-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Lacre Vermelho -->
+            <div class="bg-rose-50/80 border border-rose-300 rounded-xl p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 border border-rose-700"></span>
+                <span class="text-xs font-extrabold uppercase tracking-wide text-rose-900">Lacre Vermelho</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-900/80 mb-1">Anterior (Rompido)</label>
+                  <input type="text" id="lacreVermelhoAnterior" placeholder="Ex: 1409299"
+                    class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-rose-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-900/80 mb-1">Novo Lacre (Fechamento)</label>
+                  <input type="text" id="lacreVermelhoNovo" placeholder="Novo nº vermelho"
+                    class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-rose-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Dados do Procedimento / Troca de Lacre e Plantão -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3.5">
+          <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">2. Dados do Procedimento e Responsável</h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data do Procedimento</label>
+              <div class="flex gap-1.5">
+                <input type="date" id="dataProcedimento" required
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" onclick="setTodayDate()"
+                  class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 shrink-0">
+                  Hoje
+                </button>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Quem Atualizou / Repôs (Plantão) *</label>
+              <input type="text" id="responsavelPlantao" required placeholder="Ex: Daniel (Plantão Noturno)"
+                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Campos de Paciente -->
+            <div id="patientFieldsWrapper" class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Registro do Paciente (Prontuário)</label>
+                <input type="text" id="registroPaciente" placeholder="Ex: 2141956A"
+                  class="w-full px-3 py-2 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Paciente</label>
+                <input type="text" id="nomePaciente" placeholder="Nome completo do paciente"
+                  class="w-full px-3 py-2 text-sm uppercase bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Médico / CRM <span class="text-slate-400 font-normal">(Opcional)</span></label>
+                <input type="text" id="medicoCrm" placeholder=""
+                  class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <!-- Campos exclusivos de Apenas Troca de Lacre -->
+            <div id="sealOnlyFieldsWrapper" class="hidden col-span-full bg-indigo-50 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-indigo-950 mb-1">Motivo da Troca de Lacre</label>
+                <select id="motivoTrocaLacre"
+                  class="w-full px-3 py-2 text-sm bg-white border border-indigo-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Conferência de Validade">Conferência de Validade</option>
+                  <option value="Aberta em sala - Sem consumo de medicação">Aberta em sala - Sem consumo de medicação</option>
+                  <option value="Lacre rompido acidentalmente">Lacre rompido acidentalmente</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-indigo-950 mb-1">Observação (Opcional)</label>
+                <input type="text" id="obsTrocaLacre" placeholder="Danificado, Vencido, Inventário, etc..."
+                  class="w-full px-3 py-2 text-sm bg-white border border-indigo-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 3 e 4: Tabelas de Medicações -->
+        <div id="medsTablesSection" class="space-y-4">
+          <!-- Tabela 1 — Medicações Controladas -->
+          <div class="border border-rose-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="bg-rose-900 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-rose-700 text-rose-100">Portaria 344</span>
+                <h4 class="text-xs sm:text-sm font-bold">3. Medicações Controladas Utilizadas</h4>
+              </div>
+              <span class="text-[11px] text-rose-200">Marque o que foi utilizado</span>
+            </div>
+            <div class="divide-y divide-slate-200 bg-white" id="controlledMedsContainer"></div>
+          </div>
+
+          <!-- Tabela 2 — Medicações Normais / Gerais -->
+          <div class="border border-sky-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-600 text-white">Geral</span>
+                <h4 class="text-xs sm:text-sm font-bold">4. Medicações Normais / Gerais Utilizadas</h4>
+              </div>
+              <span class="text-[11px] text-slate-300">Marque o que foi utilizado</span>
+            </div>
+            <div class="divide-y divide-slate-200 bg-white" id="normalMedsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Bloco 5: Resumo Automático de Reposição & Status da Caixa -->
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">
+              5. Itens Utilizados &amp; Status Final da Caixa
+            </h4>
+            <button type="button" onclick="markAllItemsReplacedInForm()"
+              class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              ✓ Marcar Itens como Repostos (Zerar Pendência)
+            </button>
+          </div>
+
+          <div id="replacementSummaryList" class="text-sm text-amber-900"></div>
+
+          <!-- Status da Caixa após salvar -->
+          <div class="pt-2.5 border-t border-amber-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border bg-white hover:bg-emerald-50/50 border-slate-300 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 transition">
+              <input type="radio" name="boxStatus" value="pronta" onchange="updateReplacementSummary()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" />
+              <div>
+                <p class="text-xs font-bold text-emerald-900">Pronta (Lacrada)</p>
+                <p class="text-[11px] text-slate-500">Os itens usados ficam salvos no histórico, mas sem pendência na caixa</p>
+              </div>
+            </label>
+
+            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border bg-white hover:bg-amber-50/50 border-slate-300 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-100/70 transition">
+              <input type="radio" name="boxStatus" value="pendente" onchange="updateReplacementSummary()" class="w-4 h-4 text-amber-600 focus:ring-amber-500" />
+              <div>
+                <p class="text-xs font-bold text-amber-950">Com Pendências</p>
+                <p class="text-[11px] text-slate-600">Falta repor os medicamentos marcados acima</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botões de Ação do Modal -->
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeBoxModal()"
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center gap-2 transition">
+            ✓ Salvar e Sincronizar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE SENHA / CHAVE DO MODO CRIADOR ================= -->
+  <div id="creatorPinModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Chave / PIN do Criador</h3>
+        <button type="button" onclick="closeCreatorPinModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+      <form id="creatorPinForm" onsubmit="submitCreatorPin(event)" class="p-5 space-y-4">
+        <div>
+          <label for="creatorPinInput" class="block text-xs font-bold uppercase text-slate-700 mb-1">Digite a chave</label>
+          <input type="password" id="creatorPinInput" autocomplete="off" required
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeCreatorPinModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+            Confirmar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE CONFIGURAÇÃO DA PLANILHA GOOGLE ================= -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">⚙️ Sincronização entre os 4 Computadores</h3>
+        <button onclick="closeConfigModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">
+          Cole abaixo a <strong>URL do Web App do Google Apps Script</strong> (termina em <code class="bg-slate-100 px-1 rounded">/exec</code>).
+        </p>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">URL do Google Apps Script (/exec)</label>
+          <input type="text" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3 py-2.5 text-sm font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200 gap-2">
+          <button type="button" onclick="testCloudConnection()"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">
+            🔌 Testar Conexão
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeConfigModal()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700">
+              Fechar
+            </button>
+            <button type="button" onclick="saveCloudConfig()"
+              class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+              Salvar Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE IMPRESSÃO FICHA A4 ================= -->
+  <div id="printModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">🖨️ Imprimir Ficha de Débito A4</h3>
+        <button onclick="closePrintModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Selecione a Caixa (01 a 25)</label>
+          <select id="printBoxSelect"
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Tipo de Ficha</label>
+          <select id="printTypeSelect"
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="blank">Ficha Nova para Caixa Lacrada (Campos em branco para o médico)</option>
+            <option value="filled">Cópia de Conferência (Com dados do último registro)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closePrintModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Cancelar</button>
+          <button type="button" onclick="executePrintA4()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">🖨️ Imprimir Agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA INVISÍVEL DE IMPRESSÃO A4 (IDÊNTICA À FICHA DO HC BAURU) -->
+  <div id="printArea"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KIT PADRÃO DE MEDICAMENTOS (PORTARIA 344 E GERAIS - HC BAURU)
+    // =========================================================================
+    const CONTROLLED_MEDS = [
+      { code: "68101326", name: "ESCETAMINA, INJETAVEL AMP 100 MG 2 ML", shortName: "Escetamina 100mg/2mL", defaultQty: 1, type: "controlled" },
+      { code: "51101336", name: "FENTANILA, INJETAVEL AMP 0,10 MG 2 ML", shortName: "Fentanila 0,10mg/2mL", defaultQty: 1, type: "controlled" },
+      { code: "56100413", name: "FLUMAZENIL INJETAVEL AMP 0,5 MG 5 ML", shortName: "Flumazenil 0,5mg/5mL", defaultQty: 1, type: "controlled" },
+      { code: "76102348", name: "MIDAZOLAM, INJETAVEL AMP 15 MG 3 ML", shortName: "Midazolam 15mg/3mL", defaultQty: 1, type: "controlled" },
+      { code: "56100516", name: "NALOXONA INJETAVEL AMP 0,4 MG 1 ML", shortName: "Naloxona 0,4mg/1mL", defaultQty: 1, type: "controlled" },
+      { code: "7610204X", name: "PROPOFOL INJ. FR AMP OU AMP 200 MG 20 ML", shortName: "Propofol 200mg/20mL", defaultQty: 2, type: "controlled" }
+    ];
+
+    const NORMAL_MEDS = [
+      { code: "63101701", name: "ATROPINA, SULFATO INJ AMPOLA 0,25 MG 1 ML", shortName: "Atropina 0,25mg/1mL", defaultQty: 2, type: "normal" },
+      { code: "63100606", name: "ESCOPOLAMINA INJ. AMP 20 MG 1 ML", shortName: "Escopolamina 20mg/1mL", defaultQty: 1, type: "normal" },
+      { code: "64100509", name: "LIDOCAINA ISOBARICA INJ. AMP 100 MG 5 ML", shortName: "Lidocaína 100mg/5mL", defaultQty: 1, type: "normal" },
+      { code: "64600567", name: "METARAMINOL INJ. AMP 10 MG 1 ML", shortName: "Metaraminol 10mg/1mL", defaultQty: 1, type: "normal" },
+      { code: "61700204", name: "SIMETICONA GOTAS 75 MG/ML FRASCO 10 ML", shortName: "Simeticona 75mg/mL", defaultQty: 1, type: "normal" }
+    ];
+
+    const ALL_MEDS = [...CONTROLLED_MEDS, ...NORMAL_MEDS];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let currentFilter = "prontas";
+    let currentOperationMode = "consumo";
+    let currentFormConsumption = {};
+    let boxesState = {};
+    let historyRecords = [];
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyUVCJ7j6Dv_R69YyAgosrxJ41dfj5IUEu0Mp2Qe1wqxTc3-_G56z2f7Ti5BdAhQjzXMw/exec";
+    let scriptUrl = localStorage.getItem("hc_eda_script_url") || DEFAULT_SCRIPT_URL;
+    let defaultStaff = localStorage.getItem("hc_eda_default_staff") || "";
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNowTimeBR() {
+      return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return "—";
+      const str = String(isoStr);
+      const [datePart, timePart] = str.split(" ");
+      const cleanDate = datePart.split("T")[0];
+      const parts = cleanDate.split("-");
+      if (parts.length !== 3) return str;
+      const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return timePart ? `${formatted} às ${timePart}` : formatted;
+    }
+
+    function createInitialBoxes() {
+      const saved = localStorage.getItem("hc_eda_boxes_v4");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed[1] && parsed[25]) return parsed;
+        } catch (e) {}
+      }
+      const initial = {};
+      for (let i = 1; i <= 25; i++) {
+        initial[i] = {
+          boxNumber: i,
+          status: "pronta",
+          operationMode: "lacre",
+          lacreAmareloAnterior: "",
+          lacreAmareloAtual: String(1922480 + i),
+          lacreVermelhoAnterior: "",
+          lacreVermelhoAtual: String(1409290 + i),
+          lastUpdated: getTodayISO(),
+          registroPaciente: "",
+          nomePaciente: "",
+          medicoCrm: "",
+          responsavelPlantao: "Estoque Inicial",
+          consumption: {},
+          isExample: false
+        };
+      }
+      return initial;
+    }
+
+    function createInitialHistory() {
+      const saved = localStorage.getItem("hc_eda_history_v4");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    boxesState = createInitialBoxes();
+    historyRecords = createInitialHistory();
+
+    function persistLocal() {
+      localStorage.setItem("hc_eda_boxes_v4", JSON.stringify(boxesState));
+      localStorage.setItem("hc_eda_history_v4", JSON.stringify(historyRecords));
+    }
+
+    // =========================================================================
+    // 3. SINCRONIZAÇÃO COM GOOGLE PLANILHAS (APPS SCRIPT)
+    // =========================================================================
+    function updateSyncBadge(mode, text) {
+      const badge = document.getElementById("syncBadge");
+      if (mode === "online") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-700/60 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+      } else if (mode === "syncing") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-700/60 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> ${text}`;
+      } else if (mode === "error") {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-700/60 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Conectar Planilha`;
+      }
+    }
+
+    function parseSummaryToItems(summaryText) {
+      if (!summaryText) return [];
+      const clean = String(summaryText).trim();
+      if (
+        clean === "Apenas troca de lacre (Sem consumo)" ||
+        clean === "Apenas troca de lacre" ||
+        clean === "Reposição / Conferência concluída" ||
+        clean === "Kit completo"
+      ) {
+        return [];
+      }
+      return clean.split(",").map((part) => {
+        const trimmed = part.trim();
+        const match = trimmed.match(/^(\d+)x\s+(.+)$/i);
+        const qty = match ? Number(match[1]) : 1;
+        const rawName = match ? match[2].trim() : trimmed;
+        const found = ALL_MEDS.find(
+          (m) =>
+            m.name.toLowerCase().includes(rawName.toLowerCase()) ||
+            m.shortName.toLowerCase().includes(rawName.toLowerCase())
+        );
+        return {
+          code: found ? found.code : "ITEM",
+          name: found ? found.name : rawName,
+          qty: qty,
+          type: found ? found.type : "normal"
+        };
+      });
+    }
+
+    window.syncFromCloud = async function (silent = true) {
+      const banner = document.getElementById("configBanner");
+      if (!scriptUrl) {
+        updateSyncBadge("offline", "");
+        banner.classList.remove("hidden");
+        return;
+      }
+      banner.classList.add("hidden");
+      updateSyncBadge("syncing", "Sincronizando...");
+
+      try {
+        const res = await fetch(scriptUrl + "?action=get&t=" + Date.now());
+        const data = await res.json();
+        if (data && data.status === "ok" && Array.isArray(data.boxes) && data.boxes.length === 25) {
+          const nextBoxes = {};
+          data.boxes.forEach((b) => {
+            const num = Number(b.num || b.boxNumber);
+            const st = b.status === "pronta" ? "pronta" : "pendente";
+            nextBoxes[num] = {
+              boxNumber: num,
+              status: st,
+              operationMode: b.lastType || b.operationMode || "consumo",
+              lacreAmareloAnterior: b.lacreAmareloAnterior || "",
+              lacreAmareloAtual: b.yellowSeal || b.lacreAmareloAtual || "",
+              lacreVermelhoAnterior: b.lacreVermelhoAnterior || "",
+              lacreVermelhoAtual: b.redSeal || b.lacreVermelhoAtual || "",
+              lastUpdated: b.lastDate || b.lastUpdated || "",
+              registroPaciente: b.lastReg || b.registroPaciente || "",
+              nomePaciente: b.lastPatient || b.nomePaciente || "",
+              medicoCrm: b.lastDoctor || b.medicoCrm || "",
+              responsavelPlantao: b.lastStaff || b.responsavelPlantao || "",
+              consumption: b.pending || b.consumption || {},
+              isExample: false
+            };
+          });
+          boxesState = nextBoxes;
+
+          if (Array.isArray(data.history)) {
+            historyRecords = data.history.map((h) => {
+              const itemsParsed = Array.isArray(h.items) && h.items.length > 0
+                ? h.items
+                : parseSummaryToItems(h.summary);
+              const inferredStatus = (h.newYellow && h.newYellow !== "Pendente" && h.newRed && h.newRed !== "Pendente")
+                ? "pronta"
+                : (h.status || "pendente");
+
+              return {
+                id: h.id || String(Math.random()),
+                timestamp: h.date || h.timestamp || "",
+                boxNumber: Number(h.boxNum || h.boxNumber || 1),
+                status: inferredStatus,
+                operationMode: h.type || h.operationMode || "consumo",
+                lacreAmareloAnterior: h.oldYellow || h.lacreAmareloAnterior || "—",
+                lacreAmareloNovo: h.newYellow || h.lacreAmareloNovo || "—",
+                lacreVermelhoAnterior: h.oldRed || h.lacreVermelhoAnterior || "—",
+                lacreVermelhoNovo: h.newRed || h.lacreVermelhoNovo || "—",
+                registroPaciente: h.reg || h.registroPaciente || "",
+                nomePaciente: (h.patient && h.patient !== "-") ? h.patient : (h.nomePaciente || ""),
+                medicoCrm: h.doctor || h.medicoCrm || "",
+                responsavelPlantao: h.staff || h.responsavelPlantao || "",
+                items: itemsParsed,
+                rawSummary: h.summary || ""
+              };
+            });
+          }
+
+          persistLocal();
+          renderAll();
+          const nowTime = getNowTimeBR();
+          updateSyncBadge("online", `Sincronizado (${nowTime})`);
+          if (!silent) showToast("Dados sincronizados com a Planilha Google!", "success");
+        } else {
+          throw new Error("Resposta inválida");
+        }
+      } catch (err) {
+        updateSyncBadge("error", "Erro na Sincronização");
+        if (!silent) showToast("Não foi possível ler a planilha. Verifique a URL /exec.", "error");
+      }
+    };
+
+    async function pushToCloud(historyEntry) {
+      if (!scriptUrl) return;
+      updateSyncBadge("syncing", "Enviando...");
+      try {
+        const allBoxesArray = [];
+        for (let i = 1; i <= 25; i++) {
+          const b = boxesState[i];
+          const usedSummary = ALL_MEDS
+            .filter((m) => Number((b.consumption && b.consumption[m.code]) || 0) > 0)
+            .map((m) => `${m.shortName} (${b.consumption[m.code]})`)
+            .join(", ");
+
+          allBoxesArray.push({
+            num: b.boxNumber,
+            status: b.status,
+            yellowSeal: b.lacreAmareloAtual || "",
+            redSeal: b.lacreVermelhoAtual || "",
+            lastDate: b.lastUpdated || "",
+            lastType: b.operationMode || "consumo",
+            lastPatient: b.nomePaciente || "",
+            lastReg: b.registroPaciente || "",
+            lastDoctor: b.medicoCrm || "",
+            lastStaff: b.responsavelPlantao || "",
+            lastSummary: b.operationMode === "lacre" ? "Apenas troca de lacre" : (usedSummary || "Kit completo"),
+            pending: b.consumption || {}
+          });
+        }
+
+        const logSummary = historyEntry.operationMode === "lacre"
+          ? "Apenas troca de lacre (Sem consumo)"
+          : ((historyEntry.items || []).map((i) => `${i.qty}x ${i.name.split(",")[0]}`).join(", ") || "Conferência de rotina (Sem consumo)");
+
+        await fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateBox",
+            allBoxes: allBoxesArray,
+            log: {
+              id: Date.now(),
+              date: historyEntry.timestamp,
+              boxNum: historyEntry.boxNumber,
+              type: historyEntry.operationMode,
+              patient: historyEntry.nomePaciente || "-",
+              reg: historyEntry.registroPaciente || "",
+              doctor: historyEntry.medicoCrm || "",
+              oldYellow: historyEntry.lacreAmareloAnterior,
+              newYellow: historyEntry.lacreAmareloNovo,
+              oldRed: historyEntry.lacreVermelhoAnterior,
+              newRed: historyEntry.lacreVermelhoNovo,
+              summary: logSummary,
+              staff: historyEntry.responsavelPlantao
+            }
+          })
+        });
+
+        setTimeout(() => syncFromCloud(true), 1500);
+      } catch (e) {
+        updateSyncBadge("error", "Falha ao enviar");
+      }
+    }
+
+    // =========================================================================
+    // 4. NOTIFICAÇÕES (TOAST)
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors =
+        type === "success"
+          ? "bg-slate-900 text-white border-emerald-500"
+          : type === "warning"
+          ? "bg-amber-950 text-amber-100 border-amber-500"
+          : "bg-rose-950 text-rose-100 border-rose-500";
+
+      toast.className = `pointer-events-auto border-l-4 ${colors} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // =========================================================================
+    // 5. PAINEL COMPACTO DAS 25 CAIXAS E ESTATÍSTICAS
+    // =========================================================================
+    function updateStats() {
+      let prontas = 0;
+      let pendentes = 0;
+      let controladosPendentes = 0;
+
+      for (let i = 1; i <= 25; i++) {
+        const box = boxesState[i];
+        if (box.status === "pronta") prontas++;
+        else pendentes++;
+
+        if (box.consumption) {
+          CONTROLLED_MEDS.forEach((med) => {
+            controladosPendentes += Number(box.consumption[med.code] || 0);
+          });
+        }
+      }
+
+      document.getElementById("statProntas").textContent = prontas;
+      document.getElementById("statPendentes").textContent = pendentes;
+      document.getElementById("statControlados").textContent = controladosPendentes;
+      document.getElementById("historyCountBadge").textContent = historyRecords.length;
+    }
+
+    window.setFilter = function (filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white transition";
+      }
+      renderBoxesGrid();
+    };
+
+    window.renderBoxesGrid = function () {
+      const grid = document.getElementById("boxesGrid");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      grid.innerHTML = "";
+
+      for (let i = 1; i <= 25; i++) {
+        const box = boxesState[i];
+        const numFormatted = String(i).padStart(2, "0");
+
+        if (currentFilter === "prontas" && box.status !== "pronta") continue;
+        if (currentFilter === "pendentes" && box.status === "pronta") continue;
+
+        if (query) {
+          const searchable = [
+            `caixa ${numFormatted}`, `caixa ${i}`, numFormatted,
+            box.lacreAmareloAtual, box.lacreAmareloAnterior,
+            box.lacreVermelhoAtual, box.lacreVermelhoAnterior,
+            box.registroPaciente, box.nomePaciente, box.responsavelPlantao
+          ].join(" ").toLowerCase();
+          if (!searchable.includes(query)) continue;
+        }
+
+        let pendingControlled = 0;
+        let pendingNormal = 0;
+        ALL_MEDS.forEach((m) => {
+          const qty = Number((box.consumption && box.consumption[m.code]) || 0);
+          if (qty > 0) {
+            if (m.type === "controlled") pendingControlled += qty;
+            else pendingNormal += qty;
+          }
+        });
+        const totalPending = pendingControlled + pendingNormal;
+
+        const isPronta = box.status === "pronta";
+        const statusBadge = isPronta
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Pronta
+            </span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Com Pendências
+            </span>`;
+
+        const cardBorder = isPronta
+          ? "border-slate-200 hover:border-emerald-500"
+          : "border-amber-300 ring-1 ring-amber-200 hover:border-amber-500";
+        const headerBg = isPronta ? "bg-slate-50" : "bg-amber-50/70";
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => openBoxModal(i);
+        card.className = `text-left bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden group`;
+
+        card.innerHTML = `
+          <div>
+            <div class="${headerBg} px-3 py-1.5 border-b border-slate-100 flex items-center justify-between gap-1.5">
+              <span class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition">
+                Caixa ${numFormatted}
+              </span>
+              ${statusBadge}
+            </div>
+
+            <div class="p-2.5 space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="bg-amber-50 border border-amber-200/90 rounded-lg px-2 py-1">
+                  <span class="block text-[9px] font-bold uppercase text-amber-800 leading-none">Lacre Amarelo</span>
+                  <span class="block text-xs font-mono font-extrabold text-amber-950 truncate mt-0.5">
+                    ${box.lacreAmareloAtual || (box.lacreAmareloAnterior ? `R:${box.lacreAmareloAnterior}` : "—")}
+                  </span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200/90 rounded-lg px-2 py-1">
+                  <span class="block text-[9px] font-bold uppercase text-rose-800 leading-none">Lacre Vermelho</span>
+                  <span class="block text-xs font-mono font-extrabold text-rose-950 truncate mt-0.5">
+                    ${box.lacreVermelhoAtual || (box.lacreVermelhoAnterior ? `R:${box.lacreVermelhoAnterior}` : "—")}
+                  </span>
+                </div>
+              </div>
+
+              ${
+                totalPending > 0
+                  ? `<div class="bg-amber-100 border border-amber-300 rounded-lg px-2 py-1 text-[10.5px] font-bold text-amber-950 flex items-center justify-between">
+                      <span>Repor antes de lacrar:</span>
+                      <span>${pendingControlled > 0 ? `${pendingControlled} ctrl` : ""}${pendingControlled > 0 && pendingNormal > 0 ? " + " : ""}${pendingNormal > 0 ? `${pendingNormal} geral` : ""}</span>
+                    </div>`
+                  : `<div class="bg-slate-50 border border-slate-100 rounded-lg px-2 py-1 text-[10.5px] text-slate-500 flex items-center justify-between">
+                      <span>Conferência de itens:</span>
+                      <span class="font-bold text-emerald-700">Kit completo</span>
+                    </div>`
+              }
+
+              <div class="text-[10.5px] leading-tight pt-0.5">
+                <span class="text-slate-500 block">${box.operationMode === "lacre" ? "Última Movimentação:" : "Último Paciente:"}</span>
+                ${
+                  box.nomePaciente || box.registroPaciente
+                    ? `<p class="font-bold text-slate-900 truncate mt-0.5">
+                        ${box.registroPaciente ? `<span class="font-mono text-slate-600 font-semibold">[${box.registroPaciente}]</span> ` : ""}${box.nomePaciente || "Não informado"}
+                      </p>`
+                    : `<p class="text-slate-400 italic mt-0.5">Nenhum uso registrado</p>`
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="px-2.5 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between gap-1.5">
+            <span class="truncate">Por: <strong class="text-slate-800">${box.responsavelPlantao || "—"}</strong></span>
+            <span class="shrink-0 font-medium text-slate-600">${box.lastUpdated ? formatDateBR(box.lastUpdated).split(" ")[0] : ""}</span>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      }
+
+      if (grid.children.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-xl p-6 text-center border border-slate-200">
+            <p class="text-sm text-slate-600 font-semibold">Nenhuma caixa encontrada para este filtro ou busca.</p>
+            <button onclick="setFilter('prontas'); document.getElementById('searchInput').value=''; renderBoxesGrid();"
+              class="mt-2.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">
+              Limpar filtros
+            </button>
+          </div>
+        `;
+      }
+    };
+
+    // =========================================================================
+    // 6. MODAL DE EDIÇÃO, TROCA DE LACRE E CONSUMO
+    // =========================================================================
+    window.setOperationMode = function (mode) {
+      currentOperationMode = mode;
+      const btnConsumo = document.getElementById("modeBtnConsumo");
+      const btnLacre = document.getElementById("modeBtnLacre");
+      const patientWrapper = document.getElementById("patientFieldsWrapper");
+      const sealWrapper = document.getElementById("sealOnlyFieldsWrapper");
+      const medsSection = document.getElementById("medsTablesSection");
+
+      if (mode === "lacre") {
+        btnLacre.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition";
+        btnConsumo.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        patientWrapper.classList.add("hidden");
+        medsSection.classList.remove("hidden");
+        sealWrapper.classList.remove("hidden");
+        renderMedicationRows();
+        updateReplacementSummary();
+      } else {
+        btnConsumo.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow transition";
+        btnLacre.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        patientWrapper.classList.remove("hidden");
+        medsSection.classList.remove("hidden");
+        sealWrapper.classList.add("hidden");
+        renderMedicationRows();
+        updateReplacementSummary();
+      }
+    };
+
+    window.setTodayDate = function () {
+      document.getElementById("dataProcedimento").value = getTodayISO();
+    };
+
+    window.openBoxModal = function (boxNumber) {
+      const box = boxesState[boxNumber];
+      const numFormatted = String(boxNumber).padStart(2, "0");
+
+      document.getElementById("formBoxNumber").value = boxNumber;
+      document.getElementById("modalBoxBadge").textContent = `CAIXA ${numFormatted}`;
+
+      const exampleBanner = document.getElementById("modalExampleBanner");
+      if (box.isExample) exampleBanner.classList.remove("hidden");
+      else exampleBanner.classList.add("hidden");
+
+      document.getElementById("lacreAmareloAnterior").value =
+        box.status === "pronta" ? box.lacreAmareloAtual || "" : box.lacreAmareloAnterior || "";
+      document.getElementById("lacreAmareloNovo").value =
+        box.status === "pronta" ? "" : box.lacreAmareloAtual || "";
+
+      document.getElementById("lacreVermelhoAnterior").value =
+        box.status === "pronta" ? box.lacreVermelhoAtual || "" : box.lacreVermelhoAnterior || "";
+      document.getElementById("lacreVermelhoNovo").value =
+        box.status === "pronta" ? "" : box.lacreVermelhoAtual || "";
+
+      document.getElementById("dataProcedimento").value = getTodayISO();
+      document.getElementById("registroPaciente").value = box.status === "pronta" ? "" : (box.registroPaciente || "");
+      document.getElementById("nomePaciente").value = box.status === "pronta" ? "" : (box.nomePaciente || "");
+      document.getElementById("medicoCrm").value = box.status === "pronta" ? "" : (box.medicoCrm || "");
+      document.getElementById("obsTrocaLacre").value = "";
+      const lastUsedStaff = (box.responsavelPlantao && box.responsavelPlantao !== "Estoque Inicial")
+        ? box.responsavelPlantao
+        : (historyRecords.find((r) => r.responsavelPlantao && r.responsavelPlantao !== "Estoque Inicial")?.responsavelPlantao || "");
+      document.getElementById("responsavelPlantao").value = defaultStaff || lastUsedStaff;
+
+      currentFormConsumption = { ...(box.consumption || {}) };
+
+      const targetStatus = box.status === "pronta" ? "pronta" : "pendente";
+      const statusRadios = document.querySelectorAll('input[name="boxStatus"]');
+      statusRadios.forEach((radio) => {
+        radio.checked = radio.value === targetStatus;
+      });
+
+      setOperationMode("consumo");
+      document.getElementById("boxModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    };
+
+    window.closeBoxModal = function () {
+      document.getElementById("boxModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    };
+
+    function renderMedicationRows() {
+      document.getElementById("controlledMedsContainer").innerHTML = CONTROLLED_MEDS.map((med) => buildMedRowHTML(med)).join("");
+      document.getElementById("normalMedsContainer").innerHTML = NORMAL_MEDS.map((med) => buildMedRowHTML(med)).join("");
+    }
+
+    function buildMedRowHTML(med) {
+      const consumed = Number(currentFormConsumption[med.code] || 0);
+      const isConsumed = consumed > 0;
+      const rowBg = isConsumed
+        ? med.type === "controlled" ? "bg-rose-50/90" : "bg-amber-50/80"
+        : "bg-white";
+
+      return `
+        <div class="${rowBg} px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                ${med.code}
+              </span>
+              <span class="text-xs text-slate-500">
+                Padrão: <strong class="text-slate-800">0${med.defaultQty}</strong>
+              </span>
+              ${
+                isConsumed
+                  ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">
+                      Utilizado: ${consumed} un.
+                    </span>`
+                  : ""
+              }
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${med.name}</p>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="text-xs font-semibold text-slate-500 sm:hidden">Qtd utilizada:</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustConsumption('${med.code}', -1, ${med.defaultQty})"
+                class="w-9 h-9 rounded-xl font-extrabold text-base bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 border border-slate-300 flex items-center justify-center transition">
+                −
+              </button>
+              <div class="w-11 text-center">
+                <span class="text-base font-extrabold ${isConsumed ? "text-rose-700" : "text-slate-800"}">
+                  ${consumed}
+                </span>
+                <span class="block text-[9px] text-slate-400 leading-none">de ${med.defaultQty}</span>
+              </div>
+              <button type="button" onclick="adjustConsumption('${med.code}', 1, ${med.defaultQty})"
+                class="w-9 h-9 rounded-xl font-extrabold text-base bg-slate-900 hover:bg-slate-800 active:scale-95 text-white shadow-sm flex items-center justify-center transition">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.adjustConsumption = function (code, delta, maxQty) {
+      const current = Number(currentFormConsumption[code] || 0);
+      const next = Math.max(0, Math.min(maxQty, current + delta));
+      if (next === 0) delete currentFormConsumption[code];
+      else currentFormConsumption[code] = next;
+
+      const hasAnyConsumption = Object.values(currentFormConsumption).some((v) => v > 0);
+      const prontoRadio = document.querySelector('input[name="boxStatus"][value="pronta"]');
+      const pendenteRadio = document.querySelector('input[name="boxStatus"][value="pendente"]');
+      if (hasAnyConsumption && prontoRadio && prontoRadio.checked) pendenteRadio.checked = true;
+      else if (!hasAnyConsumption && pendenteRadio && pendenteRadio.checked) prontoRadio.checked = true;
+
+      renderMedicationRows();
+      updateReplacementSummary();
+    };
+
+    // Marca como Pronta mantendo a lista de itens utilizados para gravar no Histórico!
+    window.markAllItemsReplacedInForm = function () {
+      const prontoRadio = document.querySelector('input[name="boxStatus"][value="pronta"]');
+      if (prontoRadio) prontoRadio.checked = true;
+      updateReplacementSummary();
+      showToast("Status alterado para Pronta! Os itens utilizados continuarão registrados no histórico.", "success");
+    };
+
+    function updateReplacementSummary() {
+      const summaryEl = document.getElementById("replacementSummaryList");
+      const selectedStatus = document.querySelector('input[name="boxStatus"]:checked')?.value || "pronta";
+
+      if (currentOperationMode === "lacre") {
+        const consumedInAudit = ALL_MEDS.filter((m) => Number(currentFormConsumption[m.code] || 0) > 0);
+        if (consumedInAudit.length === 0) {
+          summaryEl.innerHTML = `
+            <div class="flex items-center gap-2 text-indigo-900 bg-indigo-100/80 border border-indigo-300 rounded-xl px-3.5 py-2 font-semibold text-xs">
+              <span>🔒 Conferência / Troca de Lacre: se retirou algum item (ex: vencimento), marque nas tabelas acima.</span>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      const consumedItems = ALL_MEDS.filter((m) => Number(currentFormConsumption[m.code] || 0) > 0);
+      if (consumedItems.length === 0) {
+        summaryEl.innerHTML = `
+          <div class="flex items-center gap-2 text-emerald-800 bg-emerald-100/80 border border-emerald-300 rounded-xl px-3.5 py-2 font-semibold text-xs">
+            <span>✓ Nenhum medicamento marcado como utilizado nesta ficha.</span>
+          </div>
+        `;
+        return;
+      }
+
+      const noteText = selectedStatus === "pronta"
+        ? `<p class="text-xs font-bold text-emerald-800 mb-2">✓ Itens utilizados abaixo serão gravados no Histórico como JÁ REPOSTOS (a caixa voltará como Pronta):</p>`
+        : `<p class="text-xs font-bold text-amber-950 mb-2">⚠️ Itens utilizados abaixo ficarão como PENDÊNCIA DE REPOSIÇÃO na caixa:</p>`;
+
+      summaryEl.innerHTML = `
+        ${noteText}
+        <ul class="space-y-1.5">
+          ${consumedItems
+            .map((item) => {
+              const qty = currentFormConsumption[item.code];
+              const badge =
+                item.type === "controlled"
+                  ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-600 text-white">Controlado</span>`
+                  : `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-600 text-white">Geral</span>`;
+              return `
+                <li class="flex items-center justify-between gap-2 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${badge}
+                    <span class="font-mono text-[11px] text-slate-500">${item.code}</span>
+                    <span class="font-bold text-slate-900 truncate">${item.name}</span>
+                  </div>
+                  <span class="shrink-0 font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
+                    ${qty} un.
+                  </span>
+                </li>
+              `;
+            })
+            .join("")}
+        </ul>
+      `;
+    }
+
+    // =========================================================================
+    // 7. SALVAR ATUALIZAÇÃO E SINCRONIZAR
+    // =========================================================================
+    window.saveBoxRecord = function (event) {
+      event.preventDefault();
+
+      const boxNumber = Number(document.getElementById("formBoxNumber").value);
+      const status = document.querySelector('input[name="boxStatus"]:checked')?.value || "pronta";
+
+      const lacreAmareloAnterior = document.getElementById("lacreAmareloAnterior").value.trim();
+      const lacreAmareloNovo = document.getElementById("lacreAmareloNovo").value.trim();
+      const lacreVermelhoAnterior = document.getElementById("lacreVermelhoAnterior").value.trim();
+      const lacreVermelhoNovo = document.getElementById("lacreVermelhoNovo").value.trim();
+
+      const dataProcedimento = document.getElementById("dataProcedimento").value || getTodayISO();
+      const timestampWithTime = `${dataProcedimento} ${getNowTimeBR()}`;
+      const responsavelPlantao = document.getElementById("responsavelPlantao").value.trim();
+      if (responsavelPlantao) {
+        defaultStaff = responsavelPlantao;
+        localStorage.setItem("hc_eda_default_staff", defaultStaff);
+      }
+
+      let registroPaciente = "";
+      let nomePaciente = "";
+      let medicoCrm = "";
+
+      if (currentOperationMode === "lacre") {
+        const motivo = document.getElementById("motivoTrocaLacre").value;
+        const obs = document.getElementById("obsTrocaLacre").value.trim();
+        nomePaciente = motivo + (obs ? ` (${obs})` : "");
+      } else {
+        registroPaciente = document.getElementById("registroPaciente").value.trim().toUpperCase();
+        nomePaciente = document.getElementById("nomePaciente").value.trim().toUpperCase();
+        medicoCrm = document.getElementById("medicoCrm").value.trim();
+      }
+
+      // Captura a lista de medicamentos utilizados / retirados ANTES de limpar pendências se a caixa estiver Pronta
+      const consumedItemsList = ALL_MEDS.filter((m) => Number(currentFormConsumption[m.code] || 0) > 0).map((m) => ({
+        code: m.code,
+        name: m.name,
+        qty: Number(currentFormConsumption[m.code]),
+        type: m.type
+      }));
+
+      // Se o status final for "pronta", os itens já foram repostos na caixa (sem pendência no painel),
+      // mas permanecem salvos no histórico acima!
+      const boxPendingConsumption = (currentOperationMode === "lacre" || status === "pronta")
+        ? {}
+        : { ...currentFormConsumption };
+
+      const updatedBox = {
+        boxNumber,
+        status,
+        operationMode: currentOperationMode,
+        lacreAmareloAnterior,
+        lacreAmareloAtual: lacreAmareloNovo || lacreAmareloAnterior,
+        lacreVermelhoAnterior,
+        lacreVermelhoAtual: lacreVermelhoNovo || lacreVermelhoAnterior,
+        lastUpdated: dataProcedimento,
+        registroPaciente,
+        nomePaciente,
+        medicoCrm,
+        responsavelPlantao,
+        consumption: boxPendingConsumption,
+        isExample: false
+      };
+
+      boxesState[boxNumber] = updatedBox;
+
+      const historyEntry = {
+        id: `reg-${Date.now()}`,
+        timestamp: timestampWithTime,
+        boxNumber,
+        status,
+        operationMode: currentOperationMode,
+        lacreAmareloAnterior: lacreAmareloAnterior || "—",
+        lacreAmareloNovo: lacreAmareloNovo || (status === "pronta" ? (lacreAmareloAnterior || "Não informado") : "Pendente"),
+        lacreVermelhoAnterior: lacreVermelhoAnterior || "—",
+        lacreVermelhoNovo: lacreVermelhoNovo || (status === "pronta" ? (lacreVermelhoAnterior || "Não informado") : "Pendente"),
+        registroPaciente,
+        nomePaciente,
+        medicoCrm,
+        responsavelPlantao,
+        items: consumedItemsList
+      };
+
+      historyRecords.unshift(historyEntry);
+      if (historyRecords.length > 300) historyRecords.pop();
+
+      persistLocal();
+      renderAll();
+      closeBoxModal();
+      showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva e sincronizada!`, "success");
+
+      pushToCloud(historyEntry);
+    };
+
+    // =========================================================================
+    // 8. CONFIGURAÇÃO DO LINK APPS SCRIPT
+    // =========================================================================
+    window.openConfigModal = function () {
+      document.getElementById("cfgScriptUrl").value = scriptUrl;
+      document.getElementById("configModal").classList.remove("hidden");
+    };
+
+    window.closeConfigModal = function () {
+      document.getElementById("configModal").classList.add("hidden");
+    };
+
+    window.saveCloudConfig = function () {
+      scriptUrl = document.getElementById("cfgScriptUrl").value.trim();
+      localStorage.setItem("hc_eda_script_url", scriptUrl);
+      closeConfigModal();
+      if (scriptUrl) {
+        syncFromCloud(false);
+      } else {
+        updateSyncBadge("offline", "");
+        document.getElementById("configBanner").classList.remove("hidden");
+      }
+    };
+
+    window.testCloudConnection = async function () {
+      const url = document.getElementById("cfgScriptUrl").value.trim();
+      if (!url) {
+        showToast("Cole a URL /exec primeiro.", "warning");
+        return;
+      }
+      showToast("Testando conexão com a planilha...", "warning");
+      try {
+        const res = await fetch(url + "?action=get&t=" + Date.now());
+        const data = await res.json();
+        if (data && data.status === "ok") {
+          showToast("Conexão aprovada! Planilha respondendo.", "success");
+        } else {
+          showToast("Link respondeu em formato inesperado.", "error");
+        }
+      } catch (e) {
+        showToast("Erro ao acessar o link. Confira se 'Qualquer pessoa' foi marcado na implantação.", "error");
+      }
+    };
+
+    // =========================================================================
+    // 9. IMPRESSÃO FICHA DE DÉBITO A4 (HC BAURU)
+    // =========================================================================
+    function initPrintSelect() {
+      const sel = document.getElementById("printBoxSelect");
+      const blankOption = `<option value="0">Sem número (Em branco para marcar à caneta)</option>`;
+      const boxOptions = Array.from({ length: 25 }, (_, i) => {
+        const n = String(i + 1).padStart(2, "0");
+        return `<option value="${i + 1}">Caixa ${n}</option>`;
+      }).join("");
+      sel.innerHTML = blankOption + boxOptions;
+    }
+
+    window.openPrintModal = function (boxNum = 0) {
+      document.getElementById("printBoxSelect").value = boxNum;
+      document.getElementById("printModal").classList.remove("hidden");
+    };
+
+    window.closePrintModal = function () {
+      document.getElementById("printModal").classList.add("hidden");
+    };
+
+    window.printFromModal = function () {
+      const num = Number(document.getElementById("formBoxNumber").value) || 1;
+      closeBoxModal();
+      openPrintModal(num);
+    };
+
+    window.executePrintA4 = function () {
+      const rawVal = document.getElementById("printBoxSelect").value;
+      const num = rawVal === "0" ? 0 : (Number(rawVal) || 0);
+      const type = document.getElementById("printTypeSelect").value;
+      const box = num > 0 ? (boxesState[num] || { boxNumber: num }) : { boxNumber: 0 };
+      closePrintModal();
+
+      const isBlank = type === "blank";
+      const printArea = document.getElementById("printArea");
+      const pageRuleEl = document.getElementById("dynamicPrintPageRule");
+
+      if (isBlank) {
+        pageRuleEl.textContent = "@media print { @page { size: A4 landscape; margin: 4mm; } }";
+        printArea.className = "print-mode-blank";
+      } else {
+        pageRuleEl.textContent = "@media print { @page { size: A4 portrait; margin: 5mm; } }";
+        printArea.className = "print-mode-conference";
+      }
+
+      const patientHtml = isBlank
+        ? `
+          <div class="hc-p-header">
+            <span style="font-weight: 900; font-size: 7.5px;">HC BAURU — IDENTIFICAÇÃO DO PACIENTE</span>
+            <span style="font-weight: 600; font-size: 6px; color: #374151;">cole a etiqueta bem aqui</span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line"></span>
+            <span class="hc-p-lbl" style="margin-left: 4px;">Cidade:</span><span class="hc-p-line">BAURU - SP</span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line"></span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Nasc.:</span><span class="hc-p-static">___/___/____</span>
+            <span class="hc-p-lbl" style="margin-left: 4px;">Idade:</span><span class="hc-p-line" style="max-width: 30px;"></span>
+            <span class="hc-p-lbl" style="margin-left: 4px;">Sexo:</span><span class="hc-p-static">( )M ( )F</span>
+          </div>
+        `
+        : `
+          <div class="hc-p-header">
+            <span style="font-weight: 900; font-size: 9.5px;">HC BAURU — IDENTIFICAÇÃO DO PACIENTE</span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line">${box.registroPaciente || ""}</span>
+            <span class="hc-p-lbl" style="margin-left: 6px;">Cidade:</span><span class="hc-p-line">BAURU - SP</span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line">${box.nomePaciente || ""}</span>
+          </div>
+          <div class="hc-p-row">
+            <span class="hc-p-lbl">Médico:</span><span class="hc-p-line">${box.medicoCrm || ""}</span>
+            <span class="hc-p-lbl" style="margin-left: 6px;">Farm.:</span><span class="hc-p-line">${box.responsavelPlantao || ""}</span>
+          </div>
+        `;
+
+      const dateText = isBlank ? "____/____/____" : formatDateBR(box.lastUpdated).split(" ")[0];
+
+      const checkboxesHtml = Array.from({ length: 25 }, (_, i) => {
+        const n = i + 1;
+        const mark = n === num ? "X" : "&nbsp;";
+        return `<div class="hc-chk-item"><span class="hc-chk-sq">${mark}</span><span>${n}</span></div>`;
+      }).join("");
+
+      const buildRows = (list) => list.map((m) => `
+        <tr>
+          <td style="width:${isBlank ? "60px" : "86px"}; text-align:center; padding: 1px 3px;"><svg class="hc-barcode-svg" data-code="${m.code}"></svg></td>
+          <td style="width:${isBlank ? "52px" : "68px"}; text-align:center; font-family:'Courier New', monospace; font-weight:700;">${m.code}</td>
+          <td style="width:${isBlank ? "32px" : "42px"}; text-align:center; font-weight:700;">0${m.defaultQty}</td>
+          <td style="font-weight:600;">${m.name}</td>
+          <td style="width:${isBlank ? "48px" : "80px"};"></td>
+        </tr>
+      `).join("");
+
+      const singleSlipHtml = `
+        <div class="hc-slip">
+          <div>
+            <div class="hc-sheet-header">
+              <div class="hc-logo">HC <span style="font-size:${isBlank ? "8.5px" : "11px"}; border:1px solid #000; padding:0.5px 2.5px;">BAURU</span><small>HOSPITAL DAS CLÍNICAS</small></div>
+              <div class="hc-title">
+                FICHA DE DÉBITO EDA / COLONOSCOPIA - HC BAURU
+                <div>(CAIXA INDIVIDUAL)</div>
+              </div>
+              <div style="width:${isBlank ? "44px" : "70px"};"></div>
+            </div>
+
+            <div class="hc-top-grid">
+              <div class="hc-patient-box">${patientHtml}</div>
+              <div class="hc-seals-col">
+                <div class="hc-date-line">
+                  DATA DO PROCEDIMENTO
+                  <span>${dateText}</span>
+                </div>
+                <table class="hc-seal-tbl">
+                  <tr>
+                    <td class="lbl">LACRE<br>AMARELO</td>
+                    <td class="val">${(num > 0 && !isBlank) ? (box.lacreAmareloAtual || "") : ""}</td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">LACRE<br>VERMELHO</td>
+                    <td class="val">${(num > 0 && !isBlank) ? (box.lacreVermelhoAtual || "") : ""}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="hc-strip-title">Nº DA CAIXA</div>
+            <div class="hc-strip-grid">${checkboxesHtml}</div>
+
+            <table class="hc-med-tbl">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">Barcode</th>
+                  <th style="text-align:center;">Cod</th>
+                  <th style="text-align:center;">QNTD</th>
+                  <th style="text-align:left;">MEDICAMENTO</th>
+                  <th style="text-align:center;">Consumo</th>
+                </tr>
+              </thead>
+              <tbody>${buildRows(CONTROLLED_MEDS)}</tbody>
+            </table>
+
+            <table class="hc-med-tbl">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">Barcode</th>
+                  <th style="text-align:center;">Cod</th>
+                  <th style="text-align:center;">QNTD</th>
+                  <th style="text-align:left;">MEDICAMENTO</th>
+                  <th style="text-align:center;">Consumo</th>
+                </tr>
+              </thead>
+              <tbody>${buildRows(NORMAL_MEDS)}</tbody>
+            </table>
+          </div>
+
+          <div class="hc-sign">
+            <div class="hc-sign-line">
+              ASSINATURA / CARIMBO<br>(MÉDICO ANESTESISTA | CIRURGIÃO)
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (isBlank) {
+        printArea.innerHTML = `
+          ${singleSlipHtml}
+          <div class="hc-cut-col"><span>✂ CORTE AQUI (2 FICHAS)</span></div>
+          ${singleSlipHtml}
+        `;
+      } else {
+        printArea.innerHTML = singleSlipHtml;
+      }
+
+      if (typeof JsBarcode !== "undefined") {
+        document.querySelectorAll("#printArea .hc-barcode-svg").forEach((svgEl) => {
+          const codeVal = svgEl.getAttribute("data-code");
+          if (codeVal) {
+            JsBarcode(svgEl, codeVal, {
+              format: "CODE128",
+              width: isBlank ? 0.78 : 0.95,
+              height: isBlank ? 12 : 15,
+              displayValue: false,
+              margin: 0,
+              lineColor: "#000000",
+              background: "#ffffff"
+            });
+          }
+        });
+      }
+
+      setTimeout(() => window.print(), 200);
+    };
+
+    // =========================================================================
+    // 10. HISTÓRICO DETALHADO, CSV E BACKUP
+    // =========================================================================
+    const CREATOR_EMAIL = "um.jovem.padawan@gmail.com";
+    let creatorUnlocked = false;
+
+    function getCurrentMonthBoundsISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0);
+      const fmt = (dt) => {
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      };
+      return { start: fmt(firstDay), end: fmt(lastDay) };
+    }
+
+    function initHistoryBoxSelect() {
+      const sel = document.getElementById("historyBoxSelect");
+      if (!sel) return;
+      const options = [`<option value="todas">Todas as caixas</option>`];
+      for (let n = 1; n <= 25; n++) {
+        options.push(`<option value="${n}">Caixa ${String(n).padStart(2, "0")}</option>`);
+      }
+      sel.innerHTML = options.join("");
+    }
+
+    function initDefaultMonthDates() {
+      const bounds = getCurrentMonthBoundsISO();
+      const fromEl = document.getElementById("historyDateFrom");
+      const toEl = document.getElementById("historyDateTo");
+      if (fromEl && !fromEl.value) fromEl.value = bounds.start;
+      if (toEl && !toEl.value) toEl.value = bounds.end;
+    }
+
+    window.closeCreatorPinModal = function () {
+      const modal = document.getElementById("creatorPinModal");
+      const input = document.getElementById("creatorPinInput");
+      if (modal) modal.classList.add("hidden");
+      if (input) input.value = "";
+    };
+
+    window.toggleCreatorMode = function () {
+      const boxEl = document.getElementById("creatorRestrictedControls");
+      const gearEl = document.getElementById("creatorGearBtn");
+
+      if (creatorUnlocked) {
+        creatorUnlocked = false;
+        if (boxEl) boxEl.classList.add("hidden");
+        if (gearEl) {
+          gearEl.className = "px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition";
+        }
+        showToast("Modo Criador bloqueado.", "success");
+        return;
+      }
+
+      if (!scriptUrl) {
+        showToast("Configure a URL do Apps Script com a trava ativa para validar a chave.", "warning");
+        return;
+      }
+
+      const modal = document.getElementById("creatorPinModal");
+      const input = document.getElementById("creatorPinInput");
+      if (modal && input) {
+        input.value = "";
+        modal.classList.remove("hidden");
+        setTimeout(() => input.focus(), 50);
+      }
+    };
+
+    window.submitCreatorPin = async function (event) {
+      event.preventDefault();
+      const input = document.getElementById("creatorPinInput");
+      const trimmedKey = (input ? input.value : "").trim();
+      closeCreatorPinModal();
+      if (!trimmedKey) return;
+
+      const boxEl = document.getElementById("creatorRestrictedControls");
+      const gearEl = document.getElementById("creatorGearBtn");
+
+      updateSyncBadge("syncing", "Validando chave...");
+      try {
+        const verifyUrl = `${scriptUrl}?action=verifyCreator&key=${encodeURIComponent(trimmedKey)}&t=${Date.now()}`;
+        const res = await fetch(verifyUrl);
+        const data = await res.json();
+        if (!data || data.authorized !== true) {
+          updateSyncBadge("online", `Sincronizado (${getNowTimeBR()})`);
+          showToast("Chave inválida ou não autorizada pelo Apps Script.", "error");
+          return;
+        }
+        updateSyncBadge("online", `Sincronizado (${getNowTimeBR()})`);
+      } catch (e) {
+        updateSyncBadge("error", "Erro na validação");
+        showToast("Não foi possível validar a chave no Google Apps Script.", "error");
+        return;
+      }
+
+      creatorUnlocked = true;
+      if (boxEl) boxEl.classList.remove("hidden");
+      if (gearEl) {
+        gearEl.className = "px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500 transition";
+      }
+      showToast("Modo Criador liberado.", "success");
+    };
+
+    window.clearHistoryFilters = function () {
+      const bounds = getCurrentMonthBoundsISO();
+      document.getElementById("historySearchInput").value = "";
+      document.getElementById("historyDateFrom").value = bounds.start;
+      document.getElementById("historyDateTo").value = bounds.end;
+      document.getElementById("historyTypeSelect").value = "todos";
+      document.getElementById("historyBoxSelect").value = "todas";
+      renderHistoryList();
+    };
+
+    function extractRecordDateISO(ts) {
+      if (!ts) return "";
+      const str = String(ts).trim();
+      const datePart = str.split(" ")[0].split("T")[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return datePart;
+      const brMatch = datePart.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+      return "";
+    }
+
+    window.renderHistoryList = function () {
+      const container = document.getElementById("historyList");
+      const query = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
+      const dateFrom = document.getElementById("historyDateFrom")?.value || "";
+      const dateTo = document.getElementById("historyDateTo")?.value || "";
+      const filterSel = document.getElementById("historyTypeSelect")?.value || "todos";
+      const boxSel = document.getElementById("historyBoxSelect")?.value || "todas";
+
+      const filtered = historyRecords.filter((rec) => {
+        if (boxSel !== "todas" && Number(rec.boxNumber) !== Number(boxSel)) return false;
+
+        if (filterSel === "consumo" && rec.operationMode === "lacre") return false;
+        if (filterSel === "lacre" && rec.operationMode !== "lacre") return false;
+        if (filterSel === "pronta" && rec.status !== "pronta") return false;
+        if (filterSel === "pendente" && rec.status === "pronta") return false;
+
+        if (dateFrom || dateTo) {
+          const recISO = extractRecordDateISO(rec.timestamp);
+          if (!recISO) return false;
+          if (dateFrom && recISO < dateFrom) return false;
+          if (dateTo && recISO > dateTo) return false;
+        }
+
+        if (!query) return true;
+        const numFormatted = String(rec.boxNumber).padStart(2, "0");
+        const itemsText = (rec.items || []).map((i) => `${i.code} ${i.name}`).join(" ");
+        const blob = [
+          `caixa ${numFormatted}`, rec.registroPaciente, rec.nomePaciente,
+          rec.lacreAmareloAnterior, rec.lacreAmareloNovo,
+          rec.lacreVermelhoAnterior, rec.lacreVermelhoNovo,
+          rec.responsavelPlantao, rec.medicoCrm, itemsText
+        ].join(" ").toLowerCase();
+        return blob.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+            Nenhuma movimentação registrada ainda.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((rec) => {
+        const numFormatted = String(rec.boxNumber).padStart(2, "0");
+        const isPronta = rec.status === "pronta";
+        const statusTag = isPronta
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Pronta</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">Com Pendências</span>`;
+
+        const modeTag = rec.operationMode === "lacre"
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">🔒 Troca de Lacre</span>`
+          : "";
+
+        let itemsHtml = "";
+        if (rec.operationMode === "lacre") {
+          itemsHtml = `<span class="text-xs text-indigo-800 font-semibold">Caixa aberta sem consumo de medicação (apenas lacres atualizados).</span>`;
+        } else if (rec.items && rec.items.length > 0) {
+          const itemStatusNote = isPronta
+            ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">✓ Itens repostos na caixa</span>`
+            : `<span class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">⚠️ Pendente de reposição</span>`;
+
+          itemsHtml = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Medicamentos Utilizados no Procedimento:</span>
+                ${itemStatusNote}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${rec.items.map((item) => {
+                  const cls = item.type === "controlled"
+                    ? "bg-rose-100 text-rose-950 border-rose-300"
+                    : "bg-sky-100 text-sky-950 border-sky-300";
+                  return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${cls}">
+                    <span class="px-1.5 py-0.2 rounded bg-white/80 font-extrabold">${item.qty}x</span>
+                    <span>${item.name}</span>
+                  </span>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          itemsHtml = `<span class="text-xs text-slate-500 italic">Nenhum medicamento debitado neste registro.</span>`;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
+            <!-- Topo: Caixa, Status, Data/Hora e Quem Atualizou -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-extrabold text-xs">
+                  CAIXA ${numFormatted}
+                </span>
+                ${statusTag}
+                ${modeTag}
+                <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                  📅 ${formatDateBR(rec.timestamp)}
+                </span>
+              </div>
+              <div class="inline-flex items-center gap-1.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-950 px-3 py-1 rounded-lg">
+                <span>👤 Atualizado por:</span>
+                <strong class="font-extrabold">${rec.responsavelPlantao || "Não informado"}</strong>
+              </div>
+            </div>
+
+            <!-- Meio: Paciente / Médico + Lacres -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs items-stretch">
+              <div class="md:col-span-6 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex flex-col justify-between space-y-1.5">
+                <div class="space-y-1">
+                  <p class="text-xs sm:text-sm text-slate-900">
+                    <strong class="font-extrabold text-slate-950">${rec.operationMode === "lacre" ? "Motivo:" : "Paciente:"}</strong>
+                    <span class="font-bold text-slate-900 ml-1">${rec.nomePaciente || "Não informado"}</span>
+                  </p>
+                  ${
+                    rec.operationMode !== "lacre"
+                      ? `<p class="text-xs text-slate-800">
+                          <strong class="font-extrabold text-slate-950">Registro:</strong>
+                          <span class="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded ml-1">${rec.registroPaciente || "Não informado"}</span>
+                        </p>`
+                      : ""
+                  }
+                </div>
+                ${
+                  rec.operationMode !== "lacre"
+                    ? `<div class="pt-1.5 border-t border-slate-200/80 text-xs text-slate-700">
+                        <strong class="font-extrabold text-slate-950">Médico:</strong>
+                        <span class="font-medium text-slate-800 ml-1">${rec.medicoCrm || "Não informado"}</span>
+                      </div>`
+                    : ""
+                }
+              </div>
+
+              <div class="md:col-span-3 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200 flex flex-col justify-center space-y-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wide text-amber-950 border-b border-amber-200/80 pb-0.5">Lacre Amarelo</span>
+                <p class="text-xs text-amber-950">
+                  <strong class="font-bold">Lacre removido:</strong>
+                  <span class="font-mono font-extrabold">${rec.lacreAmareloAnterior || "—"}</span>
+                </p>
+                <p class="text-xs text-amber-950">
+                  <strong class="font-bold">Lacre novo:</strong>
+                  <span class="font-mono font-extrabold">${rec.lacreAmareloNovo || "—"}</span>
+                </p>
+              </div>
+
+              <div class="md:col-span-3 bg-rose-50/80 px-3 py-2 rounded-xl border border-rose-200 flex flex-col justify-center space-y-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wide text-rose-950 border-b border-rose-200/80 pb-0.5">Lacre Vermelho</span>
+                <p class="text-xs text-rose-950">
+                  <strong class="font-bold">Lacre removido:</strong>
+                  <span class="font-mono font-extrabold">${rec.lacreVermelhoAnterior || "—"}</span>
+                </p>
+                <p class="text-xs text-rose-950">
+                  <strong class="font-bold">Lacre novo:</strong>
+                  <span class="font-mono font-extrabold">${rec.lacreVermelhoNovo || "—"}</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Base: Medicamentos Utilizados -->
+            <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-200/70">
+              ${itemsHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    window.exportCSV = function () {
+      const headers = [
+        "Data_Hora", "Caixa", "Tipo", "Status",
+        "Lacre_Amarelo_Anterior", "Lacre_Amarelo_Novo",
+        "Lacre_Vermelho_Anterior", "Lacre_Vermelho_Novo",
+        "Registro_Paciente", "Paciente_Motivo", "Medico",
+        "Quem_Atualizou", "Itens_Utilizados"
+      ];
+
+      const rows = historyRecords.map((rec) => {
+        const itemsSummary = rec.operationMode === "lacre"
+          ? "Apenas troca de lacre"
+          : ((rec.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ") || "Nenhum consumo");
+
+        return [
+          formatDateBR(rec.timestamp),
+          `Caixa ${String(rec.boxNumber).padStart(2, "0")}`,
+          rec.operationMode === "lacre" ? "Troca de Lacre" : "Consumo",
+          rec.status === "pronta" ? "Pronta" : "Com Pendências",
+          rec.lacreAmareloAnterior || "",
+          rec.lacreAmareloNovo || "",
+          rec.lacreVermelhoAnterior || "",
+          rec.lacreVermelhoNovo || "",
+          rec.registroPaciente || "",
+          rec.nomePaciente || "",
+          rec.medicoCrm || "",
+          rec.responsavelPlantao || "",
+          itemsSummary
+        ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(";");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `controle_caixas_eda_hc_${getTodayISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Relatório CSV exportado!", "success");
+    };
+
+    window.exportBackupJSON = function () {
+      const payload = { exportedAt: new Date().toISOString(), boxesState, historyRecords };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `backup_caixas_eda_${getTodayISO()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON gerado!", "success");
+    };
+
+    window.importBackupJSON = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.boxesState || !parsed.historyRecords) throw new Error();
+          boxesState = parsed.boxesState;
+          historyRecords = parsed.historyRecords;
+          persistLocal();
+          renderAll();
+          showToast("Backup restaurado com sucesso!", "success");
+        } catch {
+          showToast("Arquivo JSON inválido.", "error");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.switchTab = function (tab) {
+      const viewPainel = document.getElementById("viewPainel");
+      const viewHistorico = document.getElementById("viewHistorico");
+      const btnPainel = document.getElementById("tabPainelBtn");
+      const btnHistorico = document.getElementById("tabHistoricoBtn");
+
+      if (tab === "painel") {
+        viewPainel.classList.remove("hidden");
+        viewHistorico.classList.add("hidden");
+        btnPainel.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow";
+        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60 flex items-center gap-1.5";
+      } else {
+        viewPainel.classList.add("hidden");
+        viewHistorico.classList.remove("hidden");
+        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow flex items-center gap-1.5";
+        btnPainel.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60";
+        renderHistoryList();
+      }
+    };
+
+    function renderAll() {
+      updateStats();
+      renderBoxesGrid();
+      renderHistoryList();
+    }
+
+    initPrintSelect();
+    initHistoryBoxSelect();
+    initDefaultMonthDates();
+    renderAll();
+    if (scriptUrl) {
+      syncFromCloud(true);
+    }
+    setInterval(() => {
+      if (scriptUrl) syncFromCloud(true);
+    }, 20000);
+  </script>
+</body>
+</html>
