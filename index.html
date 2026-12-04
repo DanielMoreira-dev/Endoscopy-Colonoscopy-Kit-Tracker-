@@ -888,6 +888,7 @@
     let itemsReplacedConfirmed = false;
     let boxesState = {};
     let historyRecords = [];
+    let historyClearedAt = Number(localStorage.getItem("hc_eda_history_cleared_at") || "0");
     const DEFAULT_SCRIPT_URL = "";
     let scriptUrl = localStorage.getItem("hc_eda_script_url") || DEFAULT_SCRIPT_URL;
     let defaultStaff = localStorage.getItem("hc_eda_default_staff") || "";
@@ -1052,7 +1053,7 @@
           boxesState = nextBoxes;
 
           if (Array.isArray(data.history)) {
-            historyRecords = data.history.map((h) => {
+            const mappedHistory = data.history.map((h) => {
               const itemsParsed = Array.isArray(h.items) && h.items.length > 0
                 ? h.items
                 : parseSummaryToItems(h.summary);
@@ -1078,6 +1079,16 @@
                 rawSummary: h.summary || ""
               };
             });
+
+            if (historyClearedAt > 0) {
+              historyRecords = mappedHistory.filter((h) => {
+                const matchId = String(h.id || "").match(/(\d{10,})/);
+                const recTime = matchId ? Number(matchId[1]) : 0;
+                return recTime > historyClearedAt;
+              });
+            } else {
+              historyRecords = mappedHistory;
+            }
           }
 
           persistLocal();
@@ -2774,9 +2785,11 @@
       if (!secondConfirm) return;
 
       historyRecords = [];
+      historyClearedAt = Date.now();
+      localStorage.setItem("hc_eda_history_cleared_at", String(historyClearedAt));
       persistLocal();
       renderAll();
-      showToast("Histórico local limpo com sucesso!", "success");
+      showToast("Histórico local limpo com sucesso! (Não será reimportado na sincronização automática)", "success");
     };
 
     window.exportBackupJSON = function () {
