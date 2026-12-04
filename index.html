@@ -1722,24 +1722,22 @@
       openPrintModal(num);
     };
 
-    window.executePrintA4 = function () {
-      const rawVal = document.getElementById("printBoxSelect").value;
-      const num = rawVal === "0" ? 0 : (Number(rawVal) || 0);
-      const type = document.getElementById("printTypeSelect").value;
-      const box = num > 0 ? (boxesState[num] || { boxNumber: num }) : { boxNumber: 0 };
-      closePrintModal();
+    function escapeHtmlText(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
+    function buildPrintMarkup(num, type, box) {
       const isBlank = type === "blank";
-      const printArea = document.getElementById("printArea");
-      const pageRuleEl = document.getElementById("dynamicPrintPageRule");
-
-      if (isBlank) {
-        pageRuleEl.textContent = "@media print { @page { size: A4 landscape; margin: 4mm; } }";
-        printArea.className = "print-mode-blank";
-      } else {
-        pageRuleEl.textContent = "@media print { @page { size: A4 portrait; margin: 5mm; } }";
-        printArea.className = "print-mode-conference";
-      }
+      const safeReg = escapeHtmlText(box.registroPaciente);
+      const safePatient = escapeHtmlText(box.nomePaciente);
+      const safeDoctor = escapeHtmlText(box.medicoCrm);
+      const safeStaff = escapeHtmlText(box.responsavelPlantao);
+      const safeYellow = escapeHtmlText(box.lacreAmareloAtual);
+      const safeRed = escapeHtmlText(box.lacreVermelhoAtual);
 
       const patientHtml = isBlank
         ? `
@@ -1765,19 +1763,19 @@
             <span style="font-weight: 900; font-size: 9.5px;">HC BAURU — IDENTIFICAÇÃO DO PACIENTE</span>
           </div>
           <div class="hc-p-row">
-            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line">${box.registroPaciente || ""}</span>
+            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line">${safeReg}</span>
             <span class="hc-p-lbl" style="margin-left: 6px;">Cidade:</span><span class="hc-p-line">BAURU - SP</span>
           </div>
           <div class="hc-p-row">
-            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line">${box.nomePaciente || ""}</span>
+            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line">${safePatient}</span>
           </div>
           <div class="hc-p-row">
-            <span class="hc-p-lbl">Médico:</span><span class="hc-p-line">${box.medicoCrm || ""}</span>
-            <span class="hc-p-lbl" style="margin-left: 6px;">Farm.:</span><span class="hc-p-line">${box.responsavelPlantao || ""}</span>
+            <span class="hc-p-lbl">Médico:</span><span class="hc-p-line">${safeDoctor}</span>
+            <span class="hc-p-lbl" style="margin-left: 6px;">Farm.:</span><span class="hc-p-line">${safeStaff}</span>
           </div>
         `;
 
-      const dateText = isBlank ? "____/____/____" : formatDateBR(box.lastUpdated).split(" ")[0];
+      const dateText = isBlank ? "____/____/____" : escapeHtmlText(formatDateBR(box.lastUpdated).split(" ")[0]);
 
       const checkboxesHtml = Array.from({ length: 25 }, (_, i) => {
         const n = i + 1;
@@ -1817,11 +1815,11 @@
                 <table class="hc-seal-tbl">
                   <tr>
                     <td class="lbl">LACRE<br>AMARELO</td>
-                    <td class="val">${(num > 0 && !isBlank) ? (box.lacreAmareloAtual || "") : ""}</td>
+                    <td class="val">${(num > 0 && !isBlank) ? safeYellow : ""}</td>
                   </tr>
                   <tr>
                     <td class="lbl">LACRE<br>VERMELHO</td>
-                    <td class="val">${(num > 0 && !isBlank) ? (box.lacreVermelhoAtual || "") : ""}</td>
+                    <td class="val">${(num > 0 && !isBlank) ? safeRed : ""}</td>
                   </tr>
                 </table>
               </div>
@@ -1866,19 +1864,201 @@
       `;
 
       if (isBlank) {
-        printArea.innerHTML = `
+        return `
           ${singleSlipHtml}
           <div class="hc-cut-col"><span>✂ CORTE AQUI (2 FICHAS)</span></div>
           ${singleSlipHtml}
         `;
-      } else {
-        printArea.innerHTML = singleSlipHtml;
       }
+      return singleSlipHtml;
+    }
 
-      if (typeof JsBarcode !== "undefined") {
-        document.querySelectorAll("#printArea .hc-barcode-svg").forEach((svgEl) => {
-          const codeVal = svgEl.getAttribute("data-code");
-          if (codeVal) {
+    function buildStandalonePrintCss(isBlank) {
+      const pageSize = isBlank ? "A4 landscape" : "A4 portrait";
+      const pageMargin = isBlank ? "4mm" : "5mm";
+      return `
+        @page { size: ${pageSize}; margin: ${pageMargin}; }
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          padding: 0;
+          background: #ffffff;
+          color: #000000;
+          font-family: Arial, Helvetica, sans-serif;
+        }
+        .hc-print-toolbar {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          background: #0f172a;
+          color: #ffffff;
+          padding: 8px 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          font-size: 13px;
+        }
+        .hc-print-toolbar button {
+          background: #059669;
+          color: #ffffff;
+          border: none;
+          border-radius: 6px;
+          padding: 6px 14px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        @media print {
+          .hc-print-toolbar { display: none !important; }
+        }
+        .hc-sheet-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: ${isBlank ? "1.5px" : "2px"} solid #0f172a;
+          padding-bottom: ${isBlank ? "4px" : "6px"};
+          margin-bottom: ${isBlank ? "5px" : "8px"};
+        }
+        .hc-logo { font-weight: 900; font-size: ${isBlank ? "13px" : "18px"}; letter-spacing: -0.5px; line-height: ${isBlank ? "1" : "1.05"}; color: #0f172a; }
+        .hc-logo small { display: block; font-size: ${isBlank ? "6px" : "8px"}; font-weight: 700; }
+        .hc-title { text-align: center; font-weight: 800; font-size: ${isBlank ? "9.5px" : "12.5px"}; color: #0f172a; line-height: ${isBlank ? "1.15" : "1.2"}; }
+        .hc-title div { font-size: ${isBlank ? "8px" : "10.5px"}; font-weight: 700; }
+        .hc-top-grid {
+          display: grid;
+          grid-template-columns: ${isBlank ? "1.55fr 1fr" : "1.45fr 1fr"};
+          gap: ${isBlank ? "5px" : "10px"};
+          margin-bottom: ${isBlank ? "5px" : "8px"};
+          align-items: stretch;
+        }
+        .hc-patient-box {
+          border: 1px solid #1e293b;
+          border-radius: ${isBlank ? "2px" : "3px"};
+          padding: ${isBlank ? "4px 6px" : "7px 10px"};
+          font-size: ${isBlank ? "7.8px" : "9.5px"};
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: ${isBlank ? "4px" : "6px"};
+        }
+        .hc-p-header {
+          border-bottom: 1px solid #334155;
+          padding-bottom: ${isBlank ? "2px" : "3px"};
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 3px;
+          white-space: nowrap;
+        }
+        .hc-p-row { display: flex; align-items: baseline; gap: ${isBlank ? "3px" : "5px"}; }
+        .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
+        .hc-p-line {
+          flex: 1;
+          border-bottom: 1px solid #334155;
+          height: ${isBlank ? "11px" : "13px"};
+          padding-left: ${isBlank ? "2px" : "3px"};
+          font-family: "Courier New", monospace;
+          font-weight: 700;
+          font-size: ${isBlank ? "8px" : "10px"};
+          white-space: nowrap;
+          overflow: hidden;
+        }
+        .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: ${isBlank ? "7.8px" : "10px"}; white-space: nowrap; }
+        .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
+        .hc-date-line { text-align: center; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; margin-bottom: ${isBlank ? "2px" : "4px"}; color: #0f172a; }
+        .hc-date-line span { display: block; font-size: ${isBlank ? "9.5px" : "12.5px"}; margin-top: ${isBlank ? "1px" : "2px"}; letter-spacing: ${isBlank ? "0.5px" : "1px"}; }
+        .hc-seal-tbl { width: 100%; border-collapse: collapse; }
+        .hc-seal-tbl td { border: 1px solid #1e293b; padding: ${isBlank ? "3px 4px" : "4.5px 6px"}; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; }
+        .hc-seal-tbl td.lbl { background: #f1f5f9; width: ${isBlank ? "44%" : "42%"}; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
+        .hc-seal-tbl td.val { font-family: "Courier New", monospace; font-size: ${isBlank ? "10px" : "13.5px"}; text-align: center; }
+        .hc-strip-title {
+          background: #1e293b;
+          color: #fff;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          text-align: center;
+          font-weight: 800;
+          font-size: ${isBlank ? "8px" : "10.5px"};
+          padding: ${isBlank ? "2px" : "3px"};
+          border: 1px solid #1e293b;
+        }
+        .hc-strip-grid {
+          border: 1px solid #1e293b;
+          border-top: none;
+          padding: ${isBlank ? "3.5px 5px" : "5px 8px"};
+          display: grid;
+          grid-template-columns: repeat(${isBlank ? "9" : "13"}, 1fr);
+          gap: ${isBlank ? "2.5px" : "4px"};
+          font-size: ${isBlank ? "8px" : "10px"};
+          font-weight: 700;
+          margin-bottom: ${isBlank ? "5px" : "8px"};
+        }
+        .hc-chk-item { display: flex; align-items: center; gap: ${isBlank ? "2px" : "3px"}; }
+        .hc-chk-sq {
+          width: ${isBlank ? "8.5px" : "11px"};
+          height: ${isBlank ? "8.5px" : "11px"};
+          border: 1px solid #1e293b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: ${isBlank ? "7px" : "9px"};
+          font-weight: 900;
+        }
+        .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: ${isBlank ? "5px" : "8px"}; font-size: ${isBlank ? "7.3px" : "9.5px"}; }
+        .hc-med-tbl th {
+          background: #e2e8f0;
+          color: #0f172a;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          border: 1px solid #1e293b;
+          padding: ${isBlank ? "2.5px 3px" : "3.5px 6px"};
+          font-size: ${isBlank ? "7px" : "9px"};
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+        .hc-med-tbl td { border: 1px solid #1e293b; padding: ${isBlank ? "2px 3px" : "2.5px 6px"}; vertical-align: middle; height: ${isBlank ? "18px" : "22px"}; }
+        .hc-barcode-svg { display: block; margin: 0 auto; width: ${isBlank ? "52px" : "74px"}; height: ${isBlank ? "12px" : "15px"}; }
+        .hc-sign { margin-top: ${isBlank ? "14mm" : "22px"}; text-align: center; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; color: #0f172a; }
+        .hc-sign-line { width: ${isBlank ? "200px" : "270px"}; border-top: 1px solid #1e293b; margin: 0 auto ${isBlank ? "2px" : "3px"} auto; padding-top: ${isBlank ? "3px" : "4px"}; }
+        ${isBlank ? `
+          .hc-sheet-wrap {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 6mm;
+            height: 198mm;
+            padding: 3mm 4mm;
+            align-items: stretch;
+          }
+          .hc-cut-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-left: 1.5px dashed #64748b;
+            padding-left: 1mm;
+          }
+          .hc-cut-col span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 7.5px;
+            font-weight: 700;
+            color: #475569;
+            letter-spacing: 0.8px;
+            background: #fff;
+            padding: 4px 0;
+          }
+          .hc-slip { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; }
+        ` : `
+          .hc-sheet-wrap { display: block; padding: 5mm 8mm; }
+        `}
+      `;
+    }
+
+    function renderBarcodesInContainer(container, isBlank) {
+      if (typeof JsBarcode === "undefined") return;
+      container.querySelectorAll(".hc-barcode-svg").forEach((svgEl) => {
+        const codeVal = svgEl.getAttribute("data-code");
+        if (codeVal) {
+          try {
             JsBarcode(svgEl, codeVal, {
               format: "CODE128",
               width: isBlank ? 0.78 : 0.95,
@@ -1888,10 +2068,94 @@
               lineColor: "#000000",
               background: "#ffffff"
             });
+          } catch (e) {}
+        }
+      });
+    }
+
+    function openStandalonePrintTab(num, type, box) {
+      const isBlank = type === "blank";
+      const markup = buildPrintMarkup(num, type, box);
+      const css = buildStandalonePrintCss(isBlank);
+      const docHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ficha de Débito EDA / Colonoscopia</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
+  <style>${css}<\/style>
+</head>
+<body>
+  <div class="hc-print-toolbar">
+    <span>Ficha de Débito — Pronta para impressão</span>
+    <button type="button" onclick="window.print()">Imprimir Novamente</button>
+  </div>
+  <div class="hc-sheet-wrap">${markup}<\/div>
+  <script>
+    window.addEventListener("load", function () {
+      if (typeof JsBarcode !== "undefined") {
+        document.querySelectorAll(".hc-barcode-svg").forEach(function (svgEl) {
+          var codeVal = svgEl.getAttribute("data-code");
+          if (codeVal) {
+            try {
+              JsBarcode(svgEl, codeVal, {
+                format: "CODE128",
+                width: ${isBlank ? 0.78 : 0.95},
+                height: ${isBlank ? 12 : 15},
+                displayValue: false,
+                margin: 0,
+                lineColor: "#000000",
+                background: "#ffffff"
+              });
+            } catch (e) {}
           }
         });
       }
+      setTimeout(function () { window.print(); }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
 
+      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const win = window.open(blobUrl, "_blank");
+      if (!win) {
+        showToast("Permita pop-ups/janelas neste site para abrir a ficha de impressão.", "warning");
+        URL.revokeObjectURL(blobUrl);
+        return;
+      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+    }
+
+    window.executePrintA4 = function () {
+      const rawVal = document.getElementById("printBoxSelect").value;
+      const num = rawVal === "0" ? 0 : (Number(rawVal) || 0);
+      const type = document.getElementById("printTypeSelect").value;
+      const box = num > 0 ? (boxesState[num] || { boxNumber: num }) : { boxNumber: 0 };
+      closePrintModal();
+
+      const isBlank = type === "blank";
+      const isEmbedded = window.self !== window.top;
+
+      if (isEmbedded) {
+        openStandalonePrintTab(num, type, box);
+        return;
+      }
+
+      const printArea = document.getElementById("printArea");
+      const pageRuleEl = document.getElementById("dynamicPrintPageRule");
+
+      if (isBlank) {
+        pageRuleEl.textContent = "@media print { @page { size: A4 landscape; margin: 4mm; } }";
+        printArea.className = "print-mode-blank";
+      } else {
+        pageRuleEl.textContent = "@media print { @page { size: A4 portrait; margin: 5mm; } }";
+        printArea.className = "print-mode-conference";
+      }
+
+      printArea.innerHTML = buildPrintMarkup(num, type, box);
+      renderBarcodesInContainer(printArea, isBlank);
       setTimeout(() => window.print(), 200);
     };
 
