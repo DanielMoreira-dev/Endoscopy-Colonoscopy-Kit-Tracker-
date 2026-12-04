@@ -4,7 +4,7 @@
 
 Web application developed to support daily kit assembly, tamper-evident seal tracking, medication consumption/restocking workflows, and shift handoffs across **25 standardized procedure kits (01 to 25)** for Upper Gastrointestinal Endoscopy (EGD / *EDA*) and Colonoscopy.
 
-> **Live Demo:** [https://danielmoreira-dev.github.io/Caixas-EDA/](https://danielmoreira-dev.github.io/Caixas-EDA/)
+> **Live Demo:** [https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/](https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/)
 
 ---
 
