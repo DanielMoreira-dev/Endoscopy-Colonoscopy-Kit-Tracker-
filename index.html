@@ -2752,12 +2752,19 @@
         showToast("Ative o Modo Criador para limpar o histórico.", "warning");
         return;
       }
-      if (historyRecords.length === 0) {
+
+      const currentCount = Array.isArray(historyRecords) ? historyRecords.length : 0;
+      const badgeEl = document.getElementById("historyCountBadge");
+      const badgeCount = badgeEl ? parseInt(badgeEl.textContent, 10) || 0 : 0;
+      const effectiveCount = Math.max(currentCount, badgeCount);
+
+      if (effectiveCount === 0) {
         showToast("O histórico já está vazio.", "warning");
         return;
       }
+
       const firstConfirm = window.confirm(
-        `Tem certeza de que deseja apagar todos os ${historyRecords.length} registro(s) do histórico local?`
+        `Tem certeza de que deseja apagar todos os ${effectiveCount} registro(s) do histórico local?`
       );
       if (!firstConfirm) return;
 
