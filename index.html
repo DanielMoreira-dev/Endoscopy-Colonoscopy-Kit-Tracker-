@@ -2073,6 +2073,77 @@
       });
     }
 
+    function ensureInlineFallbackPreviewModal() {
+      if (document.getElementById("inlinePrintFallbackModal")) return;
+      const modal = document.createElement("div");
+      modal.id = "inlinePrintFallbackModal";
+      modal.className = "fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6";
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-5xl w-full mx-auto shadow-2xl border border-slate-200 overflow-hidden my-2">
+          <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">Visualização da Ficha de Débito</h3>
+              <p id="inlinePrintFallbackHint" class="text-[11px] text-slate-300 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="inlineFallbackPrintBtn"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                🖨️ Tentar Imprimir
+              </button>
+              <button type="button" onclick="closeInlinePrintFallbackModal()"
+                class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Fechar">
+                ✕
+              </button>
+            </div>
+          </div>
+          <div id="inlinePrintFallbackBody" class="p-4 sm:p-6 bg-slate-100 overflow-x-auto"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    window.closeInlinePrintFallbackModal = function () {
+      const modal = document.getElementById("inlinePrintFallbackModal");
+      if (modal) modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    };
+
+    function openInlinePrintFallbackModal(num, type, box, reasonText) {
+      ensureInlineFallbackPreviewModal();
+      const isBlank = type === "blank";
+      const modal = document.getElementById("inlinePrintFallbackModal");
+      const hint = document.getElementById("inlinePrintFallbackHint");
+      const body = document.getElementById("inlinePrintFallbackBody");
+      const printBtn = document.getElementById("inlineFallbackPrintBtn");
+
+      if (hint) {
+        hint.textContent = reasonText || "A abertura de nova aba foi bloqueada ou não suportada pelo quadro embutido.";
+      }
+
+      const styleTag = `<style>${buildStandalonePrintCss(isBlank)}</style>`;
+      const wrapClass = isBlank ? "hc-sheet-wrap bg-white shadow" : "hc-sheet-wrap bg-white shadow mx-auto max-w-[210mm]";
+      if (body) {
+        body.innerHTML = `${styleTag}<div id="inlineFallbackSheet" class="${wrapClass}">${buildPrintMarkup(num, type, box)}</div>`;
+        const sheetEl = body.querySelector("#inlineFallbackSheet");
+        if (sheetEl) renderBarcodesInContainer(sheetEl, isBlank);
+      }
+
+      if (printBtn) {
+        printBtn.onclick = function () {
+          try {
+            window.print();
+          } catch (e) {
+            showToast("Impressão bloqueada no quadro embutido.", "warning");
+          }
+        };
+      }
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+    }
+
     function openStandalonePrintTab(num, type, box) {
       const isBlank = type === "blank";
       const markup = buildPrintMarkup(num, type, box);
@@ -2117,15 +2188,34 @@
 </body>
 </html>`;
 
-      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
-      const win = window.open(blobUrl, "_blank");
+      let win = null;
+      let blobUrl = null;
+      try {
+        const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        blobUrl = URL.createObjectURL(blob);
+        win = window.open(blobUrl, "_blank");
+      } catch (e) {
+        win = null;
+      }
+
       if (!win) {
-        showToast("Permita pop-ups/janelas neste site para abrir a ficha de impressão.", "warning");
-        URL.revokeObjectURL(blobUrl);
+        if (blobUrl) {
+          try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+        }
+        openInlinePrintFallbackModal(
+          num,
+          type,
+          box,
+          "O Google Sites ou o navegador impediu abrir uma nova aba a partir do quadro embutido. A ficha foi exibida abaixo para visualização."
+        );
         return;
       }
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+
+      setTimeout(() => {
+        if (blobUrl) {
+          try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+        }
+      }, 30000);
     }
 
     window.executePrintA4 = function () {
