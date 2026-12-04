@@ -471,6 +471,11 @@
               Restaurar JSON
               <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
             </label>
+
+            <button type="button" onclick="clearHistoryRecords()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-700 hover:bg-rose-800 text-white shadow-sm transition">
+              Limpar Histórico
+            </button>
           </div>
         </div>
       </div>
@@ -2740,6 +2745,31 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       showToast("Relatório CSV exportado!", "success");
+    };
+
+    window.clearHistoryRecords = function () {
+      if (!creatorUnlocked) {
+        showToast("Ative o Modo Criador para limpar o histórico.", "warning");
+        return;
+      }
+      if (historyRecords.length === 0) {
+        showToast("O histórico já está vazio.", "warning");
+        return;
+      }
+      const firstConfirm = window.confirm(
+        `Tem certeza de que deseja apagar todos os ${historyRecords.length} registro(s) do histórico local?`
+      );
+      if (!firstConfirm) return;
+
+      const secondConfirm = window.confirm(
+        "Confirmação final: esta ação removerá o histórico salvo neste navegador. Deseja continuar?"
+      );
+      if (!secondConfirm) return;
+
+      historyRecords = [];
+      persistLocal();
+      renderAll();
+      showToast("Histórico local limpo com sucesso!", "success");
     };
 
     window.exportBackupJSON = function () {
