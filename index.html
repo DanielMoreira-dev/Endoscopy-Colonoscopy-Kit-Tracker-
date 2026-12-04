@@ -451,6 +451,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="retryPendingBtn" onclick="retryPendingSyncs()"
+            class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">
+            🔄 Reenviar Pendentes (<span id="pendingSyncCount">0</span>)
+          </button>
+
           <button onclick="exportCSV()"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
             Exportar Histórico de Consumo para CSV (EXCEL) - Leitura Simples
@@ -719,16 +724,16 @@
 
           <!-- Status da Caixa após salvar -->
           <div class="pt-2.5 border-t border-amber-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border bg-white hover:bg-emerald-50/50 border-slate-300 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 transition">
-              <input type="radio" name="boxStatus" value="pronta" onchange="updateReplacementSummary()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" />
-              <div>
+            <div id="prontaStatusContainer" class="flex items-center gap-2.5 p-3 rounded-xl border bg-white border-slate-300 transition">
+              <input type="radio" id="boxStatusProntaRadio" name="boxStatus" value="pronta" onchange="handleBoxStatusRadioChange(event)" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <label for="boxStatusProntaRadio" class="cursor-pointer flex-1">
                 <p class="text-xs font-bold text-emerald-900">Pronta (Lacrada)</p>
-                <p class="text-[11px] text-slate-500">Os itens usados ficam salvos no histórico, mas sem pendência na caixa</p>
-              </div>
-            </label>
+                <p id="prontaStatusHint" class="text-[11px] text-slate-500">Os itens usados ficam salvos no histórico, mas sem pendência na caixa</p>
+              </label>
+            </div>
 
             <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border bg-white hover:bg-amber-50/50 border-slate-300 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-100/70 transition">
-              <input type="radio" name="boxStatus" value="pendente" onchange="updateReplacementSummary()" class="w-4 h-4 text-amber-600 focus:ring-amber-500" />
+              <input type="radio" name="boxStatus" value="pendente" onchange="handleBoxStatusRadioChange(event)" class="w-4 h-4 text-amber-600 focus:ring-amber-500" />
               <div>
                 <p class="text-xs font-bold text-amber-950">Com Pendências</p>
                 <p class="text-[11px] text-slate-600">Falta repor os medicamentos marcados acima</p>
@@ -875,6 +880,7 @@
     let currentFilter = "prontas";
     let currentOperationMode = "consumo";
     let currentFormConsumption = {};
+    let itemsReplacedConfirmed = false;
     let boxesState = {};
     let historyRecords = [];
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyUVCJ7j6Dv_R69YyAgosrxJ41dfj5IUEu0Mp2Qe1wqxTc3-_G56z2f7Ti5BdAhQjzXMw/exec";
@@ -1083,68 +1089,133 @@
       }
     };
 
-    async function pushToCloud(historyEntry) {
-      if (!scriptUrl) return;
-      updateSyncBadge("syncing", "Enviando...");
-      try {
-        const allBoxesArray = [];
-        for (let i = 1; i <= 25; i++) {
-          const b = boxesState[i];
-          const usedSummary = ALL_MEDS
-            .filter((m) => Number((b.consumption && b.consumption[m.code]) || 0) > 0)
-            .map((m) => `${m.shortName} (${b.consumption[m.code]})`)
-            .join(", ");
-
-          allBoxesArray.push({
-            num: b.boxNumber,
-            status: b.status,
-            yellowSeal: b.lacreAmareloAtual || "",
-            redSeal: b.lacreVermelhoAtual || "",
-            lastDate: b.lastUpdated || "",
-            lastType: b.operationMode || "consumo",
-            lastPatient: b.nomePaciente || "",
-            lastReg: b.registroPaciente || "",
-            lastDoctor: b.medicoCrm || "",
-            lastStaff: b.responsavelPlantao || "",
-            lastSummary: b.operationMode === "lacre" ? "Apenas troca de lacre" : (usedSummary || "Kit completo"),
-            pending: b.consumption || {}
-          });
-        }
-
-        const logSummary = historyEntry.operationMode === "lacre"
-          ? "Apenas troca de lacre (Sem consumo)"
-          : ((historyEntry.items || []).map((i) => `${i.qty}x ${i.name.split(",")[0]}`).join(", ") || "Conferência de rotina (Sem consumo)");
-
-        await fetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateBox",
-            allBoxes: allBoxesArray,
-            log: {
-              id: Date.now(),
-              date: historyEntry.timestamp,
-              boxNum: historyEntry.boxNumber,
-              type: historyEntry.operationMode,
-              patient: historyEntry.nomePaciente || "-",
-              reg: historyEntry.registroPaciente || "",
-              doctor: historyEntry.medicoCrm || "",
-              oldYellow: historyEntry.lacreAmareloAnterior,
-              newYellow: historyEntry.lacreAmareloNovo,
-              oldRed: historyEntry.lacreVermelhoAnterior,
-              newRed: historyEntry.lacreVermelhoNovo,
-              summary: logSummary,
-              staff: historyEntry.responsavelPlantao
-            }
-          })
-        });
-
-        setTimeout(() => syncFromCloud(true), 1500);
-      } catch (e) {
-        updateSyncBadge("error", "Falha ao enviar");
+    function updatePendingSyncUI() {
+      const pendingCount = historyRecords.filter((r) => Boolean(r.pendingSync)).length;
+      const btn = document.getElementById("retryPendingBtn");
+      const countEl = document.getElementById("pendingSyncCount");
+      if (countEl) countEl.textContent = pendingCount;
+      if (btn) {
+        if (pendingCount > 0) btn.classList.remove("hidden");
+        else btn.classList.add("hidden");
       }
     }
+
+    async function sendHistoryPayloadToCloud(historyEntry) {
+      const allBoxesArray = [];
+      for (let i = 1; i <= 25; i++) {
+        const b = boxesState[i];
+        const usedSummary = ALL_MEDS
+          .filter((m) => Number((b.consumption && b.consumption[m.code]) || 0) > 0)
+          .map((m) => `${m.shortName} (${b.consumption[m.code]})`)
+          .join(", ");
+
+        allBoxesArray.push({
+          num: b.boxNumber,
+          status: b.status,
+          yellowSeal: b.lacreAmareloAtual || "",
+          redSeal: b.lacreVermelhoAtual || "",
+          lastDate: b.lastUpdated || "",
+          lastType: b.operationMode || "consumo",
+          lastPatient: b.nomePaciente || "",
+          lastReg: b.registroPaciente || "",
+          lastDoctor: b.medicoCrm || "",
+          lastStaff: b.responsavelPlantao || "",
+          lastSummary: b.operationMode === "lacre" ? "Apenas troca de lacre" : (usedSummary || "Kit completo"),
+          pending: b.consumption || {}
+        });
+      }
+
+      const logSummary = historyEntry.operationMode === "lacre"
+        ? "Apenas troca de lacre (Sem consumo)"
+        : ((historyEntry.items || []).map((i) => `${i.qty}x ${i.name.split(",")[0]}`).join(", ") || "Conferência de rotina (Sem consumo)");
+
+      await fetch(scriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "updateBox",
+          allBoxes: allBoxesArray,
+          log: {
+            id: Date.now(),
+            date: historyEntry.timestamp,
+            boxNum: historyEntry.boxNumber,
+            type: historyEntry.operationMode,
+            patient: historyEntry.nomePaciente || "-",
+            reg: historyEntry.registroPaciente || "",
+            doctor: historyEntry.medicoCrm || "",
+            oldYellow: historyEntry.lacreAmareloAnterior,
+            newYellow: historyEntry.lacreAmareloNovo,
+            oldRed: historyEntry.lacreVermelhoAnterior,
+            newRed: historyEntry.lacreVermelhoNovo,
+            summary: logSummary,
+            staff: historyEntry.responsavelPlantao
+          }
+        })
+      });
+    }
+
+    async function pushToCloud(historyEntry) {
+      if (!scriptUrl) return false;
+      updateSyncBadge("syncing", "Enviando...");
+      try {
+        await sendHistoryPayloadToCloud(historyEntry);
+        historyEntry.pendingSync = false;
+        persistLocal();
+        updatePendingSyncUI();
+        renderHistoryList();
+        setTimeout(() => syncFromCloud(true), 1500);
+        return true;
+      } catch (e) {
+        historyEntry.pendingSync = true;
+        persistLocal();
+        updatePendingSyncUI();
+        renderHistoryList();
+        updateSyncBadge("error", "Pendente de envio");
+        return false;
+      }
+    }
+
+    window.retryPendingSyncs = async function () {
+      const pendingList = historyRecords.filter((r) => Boolean(r.pendingSync));
+      if (pendingList.length === 0) {
+        showToast("Não há registros pendentes de envio.", "success");
+        return;
+      }
+      if (!scriptUrl) {
+        showToast("Configure a URL do Google Apps Script antes de reenviar.", "warning");
+        openConfigModal();
+        return;
+      }
+
+      updateSyncBadge("syncing", "Reenviando...");
+      let sentCount = 0;
+      for (let idx = pendingList.length - 1; idx >= 0; idx--) {
+        const rec = pendingList[idx];
+        try {
+          await sendHistoryPayloadToCloud(rec);
+          rec.pendingSync = false;
+          sentCount++;
+        } catch (e) {
+          rec.pendingSync = true;
+        }
+      }
+
+      persistLocal();
+      updatePendingSyncUI();
+      renderHistoryList();
+
+      if (sentCount === pendingList.length) {
+        showToast(`Todos os ${sentCount} registro(s) pendente(s) foram reenviados!`, "success");
+        setTimeout(() => syncFromCloud(true), 1500);
+      } else if (sentCount > 0) {
+        updateSyncBadge("error", "Pendente de envio");
+        showToast(`${sentCount} reenviado(s), mas ainda restam pendências de envio.`, "warning");
+      } else {
+        updateSyncBadge("error", "Pendente de envio");
+        showToast("Falha ao reenviar. Verifique a conexão com a internet.", "error");
+      }
+    };
 
     // =========================================================================
     // 4. NOTIFICAÇÕES (TOAST)
@@ -1398,12 +1469,14 @@
       document.getElementById("responsavelPlantao").value = defaultStaff || lastUsedStaff;
 
       currentFormConsumption = { ...(box.consumption || {}) };
+      itemsReplacedConfirmed = false;
 
       const targetStatus = box.status === "pronta" ? "pronta" : "pendente";
       const statusRadios = document.querySelectorAll('input[name="boxStatus"]');
       statusRadios.forEach((radio) => {
         radio.checked = radio.value === targetStatus;
       });
+      syncProntaStatusLockUI();
 
       setOperationMode("consumo");
       document.getElementById("boxModal").classList.remove("hidden");
@@ -1472,6 +1545,7 @@
     }
 
     window.adjustConsumption = function (code, delta, maxQty) {
+      itemsReplacedConfirmed = false;
       const current = Number(currentFormConsumption[code] || 0);
       const next = Math.max(0, Math.min(maxQty, current + delta));
       if (next === 0) delete currentFormConsumption[code];
@@ -1483,16 +1557,71 @@
       if (hasAnyConsumption && prontoRadio && prontoRadio.checked) pendenteRadio.checked = true;
       else if (!hasAnyConsumption && pendenteRadio && pendenteRadio.checked) prontoRadio.checked = true;
 
+      syncProntaStatusLockUI();
       renderMedicationRows();
       updateReplacementSummary();
     };
 
     // Marca como Pronta mantendo a lista de itens utilizados para gravar no Histórico!
-    window.markAllItemsReplacedInForm = function () {
-      const prontoRadio = document.querySelector('input[name="boxStatus"][value="pronta"]');
-      if (prontoRadio) prontoRadio.checked = true;
+    function hasUnconfirmedConsumedItems() {
+      const hasConsumedItems = Object.values(currentFormConsumption).some((v) => Number(v) > 0);
+      return currentOperationMode === "consumo" && hasConsumedItems && !itemsReplacedConfirmed;
+    }
+
+    function syncProntaStatusLockUI() {
+      const locked = hasUnconfirmedConsumedItems();
+      const prontaRadio = document.getElementById("boxStatusProntaRadio");
+      const pendenteRadio = document.querySelector('input[name="boxStatus"][value="pendente"]');
+      const container = document.getElementById("prontaStatusContainer");
+      const hint = document.getElementById("prontaStatusHint");
+
+      if (locked && prontaRadio && prontaRadio.checked && pendenteRadio) {
+        pendenteRadio.checked = true;
+      }
+
+      if (prontaRadio) {
+        prontaRadio.disabled = locked;
+      }
+      if (container) {
+        if (locked) {
+          container.className = "flex items-center gap-2.5 p-3 rounded-xl border bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed transition";
+        } else {
+          const isChecked = Boolean(prontaRadio && prontaRadio.checked);
+          container.className = `flex items-center gap-2.5 p-3 rounded-xl border transition ${
+            isChecked
+              ? "border-emerald-600 bg-emerald-50"
+              : "bg-white hover:bg-emerald-50/50 border-slate-300"
+          }`;
+        }
+      }
+      if (hint) {
+        hint.textContent = locked
+          ? "Bloqueado: clique em 'Marcar Itens como Repostos' para liberar"
+          : "Os itens usados ficam salvos no histórico, mas sem pendência na caixa";
+      }
+    }
+
+    window.handleBoxStatusRadioChange = function (event) {
+      if (event && event.target && event.target.value === "pronta" && hasUnconfirmedConsumedItems()) {
+        event.preventDefault();
+        const pendenteRadio = document.querySelector('input[name="boxStatus"][value="pendente"]');
+        if (pendenteRadio) pendenteRadio.checked = true;
+        syncProntaStatusLockUI();
+        showToast("Clique em 'Marcar Itens como Repostos' antes de marcar como Pronta.", "warning");
+        return;
+      }
+      syncProntaStatusLockUI();
       updateReplacementSummary();
-      showToast("Status alterado para Pronta! Os itens utilizados continuarão registrados no histórico.", "success");
+    };
+
+    window.markAllItemsReplacedInForm = function () {
+      itemsReplacedConfirmed = true;
+      syncProntaStatusLockUI();
+      const prontoRadio = document.getElementById("boxStatusProntaRadio");
+      if (prontoRadio) prontoRadio.checked = true;
+      syncProntaStatusLockUI();
+      updateReplacementSummary();
+      showToast("Reposição confirmada! Caixa liberada para marcar como Pronta.", "success");
     };
 
     function updateReplacementSummary() {
@@ -1566,6 +1695,19 @@
       const lacreAmareloNovo = document.getElementById("lacreAmareloNovo").value.trim();
       const lacreVermelhoAnterior = document.getElementById("lacreVermelhoAnterior").value.trim();
       const lacreVermelhoNovo = document.getElementById("lacreVermelhoNovo").value.trim();
+
+      if (!lacreAmareloNovo || !lacreVermelhoNovo) {
+        showToast("Informe o Novo Lacre Amarelo e o Novo Lacre Vermelho para salvar.", "warning");
+        if (!lacreAmareloNovo) document.getElementById("lacreAmareloNovo").focus();
+        else document.getElementById("lacreVermelhoNovo").focus();
+        return;
+      }
+
+      const hasConsumedItems = Object.values(currentFormConsumption).some((v) => Number(v) > 0);
+      if (currentOperationMode === "consumo" && hasConsumedItems && status === "pronta" && !itemsReplacedConfirmed) {
+        showToast("Há consumo registrado sem reposição confirmada. Clique em 'Marcar Itens como Repostos' ou salve como 'Com Pendências'.", "warning");
+        return;
+      }
 
       const dataProcedimento = document.getElementById("dataProcedimento").value || getTodayISO();
       const timestampWithTime = `${dataProcedimento} ${getNowTimeBR()}`;
@@ -1643,11 +1785,17 @@
       if (historyRecords.length > 300) historyRecords.pop();
 
       persistLocal();
+      updatePendingSyncUI();
       renderAll();
       closeBoxModal();
-      showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva e sincronizada!`, "success");
 
-      pushToCloud(historyEntry);
+      pushToCloud(historyEntry).then((sent) => {
+        if (sent === false) {
+          showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva localmente como Pendente de envio.`, "warning");
+        } else {
+          showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva e sincronizada!`, "success");
+        }
+      });
     };
 
     // =========================================================================
@@ -2433,6 +2581,10 @@
           ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">🔒 Troca de Lacre</span>`
           : "";
 
+        const syncPendingTag = rec.pendingSync
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">⚠️ Pendente de envio</span>`
+          : "";
+
         let itemsHtml = "";
         if (rec.operationMode === "lacre") {
           itemsHtml = `<span class="text-xs text-indigo-800 font-semibold">Caixa aberta sem consumo de medicação (apenas lacres atualizados).</span>`;
@@ -2474,6 +2626,7 @@
                 </span>
                 ${statusTag}
                 ${modeTag}
+                ${syncPendingTag}
                 <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
                   📅 ${formatDateBR(rec.timestamp)}
                 </span>
@@ -2647,6 +2800,7 @@
 
     function renderAll() {
       updateStats();
+      updatePendingSyncUI();
       renderBoxesGrid();
       renderHistoryList();
     }
