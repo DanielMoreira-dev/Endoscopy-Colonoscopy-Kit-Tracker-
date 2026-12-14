@@ -34,14 +34,24 @@
         box-sizing: border-box;
       }
 
-      /* MODO 1: FICHA NOVA (2 FICHAS LADO A LADO EM A4 DEITADO / PAISAGEM) */
+      /* MODO 1: FICHA INDIVIDUAL / LOTE (2 FICHAS LADO A LADO EM A4 DEITADO / PAISAGEM) */
       #printArea.print-mode-blank {
+        display: block !important;
+      }
+      #printArea.print-mode-blank .hc-sheet-page {
         display: grid !important;
         grid-template-columns: 1fr auto 1fr;
         gap: 6mm;
         height: 198mm;
         padding: 3mm 4mm;
         align-items: stretch;
+        page-break-after: always;
+        break-after: page;
+        box-sizing: border-box;
+      }
+      #printArea.print-mode-blank .hc-sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
       #printArea.print-mode-blank .hc-cut-col {
         display: flex;
@@ -88,38 +98,17 @@
         align-items: stretch;
       }
       #printArea.print-mode-blank .hc-patient-box {
-        border: 1px solid #1e293b;
-        border-radius: 2px;
-        padding: 4px 6px;
-        font-size: 7.8px;
+        border: 1.5px dashed #334155;
+        border-radius: 4px;
+        padding: 6px;
+        font-size: 8px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 4px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 54px;
       }
-      #printArea.print-mode-blank .hc-p-header {
-        border-bottom: 1px solid #334155;
-        padding-bottom: 2px;
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 3px;
-        white-space: nowrap;
-      }
-      #printArea.print-mode-blank .hc-p-row { display: flex; align-items: baseline; gap: 3px; }
-      #printArea.print-mode-blank .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
-      #printArea.print-mode-blank .hc-p-line {
-        flex: 1;
-        border-bottom: 1px solid #334155;
-        height: 11px;
-        padding-left: 2px;
-        font-family: "Courier New", monospace;
-        font-weight: 700;
-        font-size: 8px;
-        white-space: nowrap;
-        overflow: hidden;
-      }
-      #printArea.print-mode-blank .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: 7.8px; white-space: nowrap; }
       #printArea.print-mode-blank .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
       #printArea.print-mode-blank .hc-date-line { text-align: center; font-size: 7.5px; font-weight: 700; margin-bottom: 2px; }
       #printArea.print-mode-blank .hc-date-line span { display: block; font-size: 9.5px; margin-top: 1px; letter-spacing: 0.5px; }
@@ -180,7 +169,16 @@
       /* MODO 2: CÓPIA DE CONFERÊNCIA (1 FOLHA A4 RETRATO GRANDE E COMPLETA) */
       #printArea.print-mode-conference {
         display: block !important;
+      }
+      #printArea.print-mode-conference .hc-sheet-page {
+        display: block !important;
         padding: 5mm 8mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      #printArea.print-mode-conference .hc-sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
       #printArea.print-mode-conference .hc-sheet-header {
         display: flex;
@@ -202,38 +200,17 @@
         align-items: stretch;
       }
       #printArea.print-mode-conference .hc-patient-box {
-        border: 1px solid #1e293b;
-        border-radius: 3px;
-        padding: 7px 10px;
-        font-size: 9.5px;
+        border: 1.5px dashed #334155;
+        border-radius: 4px;
+        padding: 10px;
+        font-size: 10px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 70px;
       }
-      #printArea.print-mode-conference .hc-p-header {
-        border-bottom: 1px solid #334155;
-        padding-bottom: 3px;
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 4px;
-        white-space: nowrap;
-      }
-      #printArea.print-mode-conference .hc-p-row { display: flex; align-items: baseline; gap: 5px; }
-      #printArea.print-mode-conference .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
-      #printArea.print-mode-conference .hc-p-line {
-        flex: 1;
-        border-bottom: 1px solid #334155;
-        height: 13px;
-        padding-left: 3px;
-        font-family: "Courier New", monospace;
-        font-weight: 700;
-        font-size: 10px;
-        white-space: nowrap;
-        overflow: hidden;
-      }
-      #printArea.print-mode-conference .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: 10px; white-space: nowrap; }
       #printArea.print-mode-conference .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
       #printArea.print-mode-conference .hc-date-line { text-align: center; font-size: 9.5px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
       #printArea.print-mode-conference .hc-date-line span { display: block; font-size: 12.5px; margin-top: 2px; letter-spacing: 1px; }
@@ -335,9 +312,8 @@
             Painel das 25 Caixas
           </button>
           <button id="tabHistoricoBtn" onclick="switchTab('historico')"
-            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60 flex items-center gap-1.5">
-            <span>Histórico / Plantão</span>
-            <span id="historyCountBadge" class="text-[11px] bg-slate-700 text-slate-200 px-1.5 py-0.5 rounded-md">0</span>
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60">
+            Histórico / Plantão
           </button>
         </nav>
 
@@ -346,7 +322,7 @@
           <span>🔄 Sincronizar</span>
         </button>
 
-        <button onclick="openPrintModal(0)" title="Imprimir Ficha de Débito A4"
+        <button onclick="openPrintModal(0)" title="Imprimir Ficha de Débito"
           class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1">
           <span>🖨️ Ficha A4</span>
         </button>
@@ -355,8 +331,6 @@
           class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
           ⚙️
         </button>
-
-
       </div>
     </div>
   </header>
@@ -413,8 +387,8 @@
         </div>
       </div>
 
-      <!-- Barra de Filtros e Busca -->
-      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-2.5 md:items-center md:justify-between">
+      <!-- Barra de Filtros, Impressão e Busca -->
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-2.5 lg:items-center lg:justify-between">
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="setFilter('prontas')" id="filter-prontas"
             class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white transition">
@@ -424,9 +398,21 @@
             class="filter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
             Com Pendências
           </button>
+
+          <!-- Botão Impressão ao lado de Prontas e Com Pendências -->
+          <button type="button" onclick="openPrintModal(0)"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition inline-flex items-center gap-1.5">
+            <span>🖨️ Impressão</span>
+            <span id="selectedBoxesPill" class="hidden px-1.5 py-0.2 rounded-full bg-white text-indigo-700 text-[11px] font-extrabold">0</span>
+          </button>
+
+          <button type="button" id="clearSelectionBtn" onclick="clearBoxSelection()"
+            class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+            Limpar seleção
+          </button>
         </div>
 
-        <div class="relative w-full md:w-72">
+        <div class="relative w-full lg:w-72">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
           </svg>
@@ -436,7 +422,7 @@
         </div>
       </div>
 
-      <!-- Grid Compacto das 25 Caixas (5 colunas no desktop = 5x5 visível de uma vez) -->
+      <!-- Grid Compacto das 25 Caixas -->
       <div id="boxesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5"></div>
     </section>
 
@@ -824,30 +810,72 @@
     </div>
   </div>
 
-  <!-- ================= MODAL DE IMPRESSÃO FICHA A4 ================= -->
+  <!-- ================= MODAL DE IMPRESSÃO FICHA DE DÉBITO ================= -->
   <div id="printModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="text-base font-bold">🖨️ Imprimir Ficha de Débito A4</h3>
+        <div>
+          <h3 class="text-base font-bold">🖨️ Imprimir Ficha de Débito</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">Folha horizontal (2 caixas diferentes por folha: esquerda e direita)</p>
+        </div>
         <button onclick="closePrintModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Selecione a Caixa (01 a 25)</label>
-          <select id="printBoxSelect"
-            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+
+      <div class="p-5 space-y-3.5">
+        <!-- Opção 1: Imprimir todas as atualizadas hoje -->
+        <button type="button" onclick="executeBatchPrint('today')"
+          class="w-full p-3.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-emerald-950">1. Imprimir todas as caixas atualizadas hoje</p>
+            <p class="text-[11px] text-emerald-800 mt-0.5">Usa sempre os lacres da última atualização de hoje (sem repetir caixas)</p>
+          </div>
+          <span id="printTodayCountBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">
+            0 caixas
+          </span>
+        </button>
+
+        <!-- Opção 2: Imprimir todas as selecionadas -->
+        <button type="button" onclick="executeBatchPrint('selected')"
+          class="w-full p-3.5 rounded-xl border-2 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-indigo-950">2. Imprimir todas as caixas selecionadas</p>
+            <p class="text-[11px] text-indigo-800 mt-0.5">Marque as caixinhas nos cards do painel e imprima 2 por folha</p>
+          </div>
+          <span id="printSelectedCountBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">
+            0 caixas
+          </span>
+        </button>
+
+        <!-- Opção 3: Imprimir 1 caixa individual -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-900">3. Imprimir 1 caixa individual</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Caixa (01 a 25)</label>
+              <select id="printBoxSelect"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Formato da Folha</label>
+              <select id="printTypeSelect"
+                class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="blank">A5 Duplo Deitado (2 fichas na horizontal)</option>
+                <option value="filled">A4 Retrato (1 ficha grande)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="executePrintA4()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+              🖨️ Imprimir Caixa Individual
+            </button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Tipo de Ficha</label>
-          <select id="printTypeSelect"
-            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="blank">Ficha Nova para Caixa Lacrada (Campos em branco para o médico)</option>
-            <option value="filled">Cópia de Conferência (Com dados do último registro)</option>
-          </select>
-        </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="closePrintModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Cancelar</button>
-          <button type="button" onclick="executePrintA4()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">🖨️ Imprimir Agora</button>
+
+        <div class="flex justify-end pt-2 border-t border-slate-200">
+          <button type="button" onclick="closePrintModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            Fechar
+          </button>
         </div>
       </div>
     </div>
@@ -886,6 +914,7 @@
     let currentOperationMode = "consumo";
     let currentFormConsumption = {};
     let itemsReplacedConfirmed = false;
+    let selectedBoxesForPrint = new Set();
     let boxesState = {};
     let historyRecords = [];
     let historyClearedAt = Number(localStorage.getItem("hc_eda_history_cleared_at") || "0");
@@ -1258,7 +1287,7 @@
     }
 
     // =========================================================================
-    // 5. PAINEL COMPACTO DAS 25 CAIXAS E ESTATÍSTICAS
+    // 5. PAINEL COMPACTO DAS 25 CAIXAS, SELEÇÃO E ESTATÍSTICAS
     // =========================================================================
     function updateStats() {
       let prontas = 0;
@@ -1280,8 +1309,43 @@
       document.getElementById("statProntas").textContent = prontas;
       document.getElementById("statPendentes").textContent = pendentes;
       document.getElementById("statControlados").textContent = controladosPendentes;
-      document.getElementById("historyCountBadge").textContent = historyRecords.length;
+      updateSelectionControlsUI();
     }
+
+    function updateSelectionControlsUI() {
+      const count = selectedBoxesForPrint.size;
+      const pill = document.getElementById("selectedBoxesPill");
+      const clearBtn = document.getElementById("clearSelectionBtn");
+      if (pill) {
+        if (count > 0) {
+          pill.textContent = count;
+          pill.classList.remove("hidden");
+        } else {
+          pill.classList.add("hidden");
+        }
+      }
+      if (clearBtn) {
+        if (count > 0) clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
+    }
+
+    window.toggleSelectBoxForPrint = function (event, boxNum) {
+      event.stopPropagation();
+      if (selectedBoxesForPrint.has(boxNum)) {
+        selectedBoxesForPrint.delete(boxNum);
+      } else {
+        selectedBoxesForPrint.add(boxNum);
+      }
+      updateSelectionControlsUI();
+      renderBoxesGrid();
+    };
+
+    window.clearBoxSelection = function () {
+      selectedBoxesForPrint.clear();
+      updateSelectionControlsUI();
+      renderBoxesGrid();
+    };
 
     window.setFilter = function (filter) {
       currentFilter = filter;
@@ -1329,6 +1393,7 @@
         const totalPending = pendingControlled + pendingNormal;
 
         const isPronta = box.status === "pronta";
+        const isSelected = selectedBoxesForPrint.has(i);
         const statusBadge = isPronta
           ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Pronta
@@ -1337,22 +1402,32 @@
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Com Pendências
             </span>`;
 
-        const cardBorder = isPronta
+        const cardBorder = isSelected
+          ? "border-indigo-500 ring-2 ring-indigo-300"
+          : isPronta
           ? "border-slate-200 hover:border-emerald-500"
           : "border-amber-300 ring-1 ring-amber-200 hover:border-amber-500";
-        const headerBg = isPronta ? "bg-slate-50" : "bg-amber-50/70";
+        const headerBg = isSelected ? "bg-indigo-50" : (isPronta ? "bg-slate-50" : "bg-amber-50/70");
 
-        const card = document.createElement("button");
-        card.type = "button";
+        const card = document.createElement("div");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
         card.onclick = () => openBoxModal(i);
-        card.className = `text-left bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden group`;
+        card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBoxModal(i); } };
+        card.className = `cursor-pointer text-left bg-white rounded-2xl border ${cardBorder} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden group`;
 
         card.innerHTML = `
           <div>
             <div class="${headerBg} px-3 py-1.5 border-b border-slate-100 flex items-center justify-between gap-1.5">
-              <span class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition">
-                Caixa ${numFormatted}
-              </span>
+              <div class="flex items-center gap-1.5">
+                <input type="checkbox" ${isSelected ? "checked" : ""}
+                  onclick="toggleSelectBoxForPrint(event, ${i})"
+                  title="Selecionar Caixa ${numFormatted} para impressão"
+                  class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
+                <span class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition">
+                  Caixa ${numFormatted}
+                </span>
+              </div>
               ${statusBadge}
             </div>
 
@@ -1578,7 +1653,6 @@
       updateReplacementSummary();
     };
 
-    // Marca como Pronta mantendo a lista de itens utilizados para gravar no Histórico!
     function hasUnconfirmedConsumedItems() {
       const hasConsumedItems = Object.values(currentFormConsumption).some((v) => Number(v) > 0);
       return currentOperationMode === "consumo" && hasConsumedItems && !itemsReplacedConfirmed;
@@ -1747,7 +1821,6 @@
         medicoCrm = document.getElementById("medicoCrm").value.trim();
       }
 
-      // Captura a lista de medicamentos utilizados / retirados ANTES de limpar pendências se a caixa estiver Pronta
       const consumedItemsList = ALL_MEDS.filter((m) => Number(currentFormConsumption[m.code] || 0) > 0).map((m) => ({
         code: m.code,
         name: m.name,
@@ -1755,8 +1828,6 @@
         type: m.type
       }));
 
-      // Se o status final for "pronta", os itens já foram repostos na caixa (sem pendência no painel),
-      // mas permanecem salvos no histórico acima!
       const boxPendingConsumption = (currentOperationMode === "lacre" || status === "pronta")
         ? {}
         : { ...currentFormConsumption };
@@ -1859,7 +1930,7 @@
     };
 
     // =========================================================================
-    // 9. IMPRESSÃO FICHA DE DÉBITO A4 (HC BAURU)
+    // 9. IMPRESSÃO FICHA DE DÉBITO (LOTE HORIZONTAL 2 POR FOLHA + INDIVIDUAL)
     // =========================================================================
     function initPrintSelect() {
       const sel = document.getElementById("printBoxSelect");
@@ -1871,19 +1942,50 @@
       sel.innerHTML = blankOption + boxOptions;
     }
 
+    function getBoxesUpdatedToday() {
+      const today = getTodayISO();
+      const updatedMap = new Map();
+
+      // Verifica histórico de hoje primeiro (mais recentes no topo)
+      historyRecords.forEach((rec) => {
+        const recDate = extractRecordDateISO(rec.timestamp);
+        if (recDate === today) {
+          const bNum = Number(rec.boxNumber);
+          if (bNum >= 1 && bNum <= 25 && !updatedMap.has(bNum)) {
+            updatedMap.set(bNum, boxesState[bNum]);
+          }
+        }
+      });
+
+      // Garante também qualquer caixa cuja data de última atualização seja hoje
+      for (let i = 1; i <= 25; i++) {
+        const box = boxesState[i];
+        const boxDate = extractRecordDateISO(box.lastUpdated);
+        if (boxDate === today && box.responsavelPlantao !== "Estoque Inicial" && !updatedMap.has(i)) {
+          updatedMap.set(i, box);
+        }
+      }
+
+      return Array.from(updatedMap.values()).sort((a, b) => a.boxNumber - b.boxNumber);
+    }
+
     window.openPrintModal = function (boxNum = 0) {
       document.getElementById("printBoxSelect").value = boxNum;
+      const todayBoxes = getBoxesUpdatedToday();
+      const todayBadge = document.getElementById("printTodayCountBadge");
+      if (todayBadge) {
+        todayBadge.textContent = `${todayBoxes.length} ${todayBoxes.length === 1 ? "caixa" : "caixas"}`;
+      }
+      const selBadge = document.getElementById("printSelectedCountBadge");
+      if (selBadge) {
+        const c = selectedBoxesForPrint.size;
+        selBadge.textContent = `${c} ${c === 1 ? "caixa" : "caixas"}`;
+      }
       document.getElementById("printModal").classList.remove("hidden");
     };
 
     window.closePrintModal = function () {
       document.getElementById("printModal").classList.add("hidden");
-    };
-
-    window.printFromModal = function () {
-      const num = Number(document.getElementById("formBoxNumber").value) || 1;
-      closeBoxModal();
-      openPrintModal(num);
     };
 
     function escapeHtmlText(str) {
@@ -1894,52 +1996,19 @@
         .replace(/"/g, "&quot;");
     }
 
-    function buildPrintMarkup(num, type, box) {
-      const isBlank = type === "blank";
-      const safeReg = escapeHtmlText(box.registroPaciente);
-      const safePatient = escapeHtmlText(box.nomePaciente);
-      const safeDoctor = escapeHtmlText(box.medicoCrm);
-      const safeStaff = escapeHtmlText(box.responsavelPlantao);
-      const safeYellow = escapeHtmlText(box.lacreAmareloAtual);
-      const safeRed = escapeHtmlText(box.lacreVermelhoAtual);
+    function buildSingleSlipMarkup(num, isBlankMode, box) {
+      const safeYellow = escapeHtmlText(box && box.lacreAmareloAtual ? box.lacreAmareloAtual : "");
+      const safeRed = escapeHtmlText(box && box.lacreVermelhoAtual ? box.lacreVermelhoAtual : "");
 
-      const patientHtml = isBlank
-        ? `
-          <div class="hc-p-header">
-            <span style="font-weight: 900; font-size: 7.5px;">HC BAURU — IDENTIFICAÇÃO DO PACIENTE</span>
-            <span style="font-weight: 600; font-size: 6px; color: #374151;">cole a etiqueta bem aqui</span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line"></span>
-            <span class="hc-p-lbl" style="margin-left: 4px;">Cidade:</span><span class="hc-p-line">BAURU - SP</span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line"></span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Nasc.:</span><span class="hc-p-static">___/___/____</span>
-            <span class="hc-p-lbl" style="margin-left: 4px;">Idade:</span><span class="hc-p-line" style="max-width: 30px;"></span>
-            <span class="hc-p-lbl" style="margin-left: 4px;">Sexo:</span><span class="hc-p-static">( )M ( )F</span>
-          </div>
-        `
-        : `
-          <div class="hc-p-header">
-            <span style="font-weight: 900; font-size: 9.5px;">HC BAURU — IDENTIFICAÇÃO DO PACIENTE</span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Reg.:</span><span class="hc-p-line">${safeReg}</span>
-            <span class="hc-p-lbl" style="margin-left: 6px;">Cidade:</span><span class="hc-p-line">BAURU - SP</span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Nome:</span><span class="hc-p-line">${safePatient}</span>
-          </div>
-          <div class="hc-p-row">
-            <span class="hc-p-lbl">Médico:</span><span class="hc-p-line">${safeDoctor}</span>
-            <span class="hc-p-lbl" style="margin-left: 6px;">Farm.:</span><span class="hc-p-line">${safeStaff}</span>
-          </div>
-        `;
+      const patientHtml = `
+        <div style="font-weight: 900; font-size: ${isBlankMode ? "8.5px" : "11px"}; letter-spacing: 0.4px; color: #0f172a; text-transform: uppercase;">
+          COLE A ETIQUETA DO PACIENTE AQUI
+        </div>
+      `;
 
-      const dateText = isBlank ? "____/____/____" : escapeHtmlText(formatDateBR(box.lastUpdated).split(" ")[0]);
+      const dateText = (num > 0 && box && box.lastUpdated && !isBlankMode)
+        ? escapeHtmlText(formatDateBR(box.lastUpdated).split(" ")[0])
+        : "____/____/____";
 
       const checkboxesHtml = Array.from({ length: 25 }, (_, i) => {
         const n = i + 1;
@@ -1949,24 +2018,24 @@
 
       const buildRows = (list) => list.map((m) => `
         <tr>
-          <td style="width:${isBlank ? "60px" : "86px"}; text-align:center; padding: 1px 3px;"><svg class="hc-barcode-svg" data-code="${m.code}"></svg></td>
-          <td style="width:${isBlank ? "52px" : "68px"}; text-align:center; font-family:'Courier New', monospace; font-weight:700;">${m.code}</td>
-          <td style="width:${isBlank ? "32px" : "42px"}; text-align:center; font-weight:700;">0${m.defaultQty}</td>
+          <td style="width:${isBlankMode ? "60px" : "86px"}; text-align:center; padding: 1px 3px;"><svg class="hc-barcode-svg" data-code="${m.code}"></svg></td>
+          <td style="width:${isBlankMode ? "52px" : "68px"}; text-align:center; font-family:'Courier New', monospace; font-weight:700;">${m.code}</td>
+          <td style="width:${isBlankMode ? "32px" : "42px"}; text-align:center; font-weight:700;">0${m.defaultQty}</td>
           <td style="font-weight:600;">${m.name}</td>
-          <td style="width:${isBlank ? "48px" : "80px"};"></td>
+          <td style="width:${isBlankMode ? "48px" : "80px"};"></td>
         </tr>
       `).join("");
 
-      const singleSlipHtml = `
+      return `
         <div class="hc-slip">
           <div>
             <div class="hc-sheet-header">
-              <div class="hc-logo">HC <span style="font-size:${isBlank ? "8.5px" : "11px"}; border:1px solid #000; padding:0.5px 2.5px;">BAURU</span><small>HOSPITAL DAS CLÍNICAS</small></div>
+              <div class="hc-logo">HC <span style="font-size:${isBlankMode ? "8.5px" : "11px"}; border:1px solid #000; padding:0.5px 2.5px;">BAURU</span><small>HOSPITAL DAS CLÍNICAS</small></div>
               <div class="hc-title">
                 FICHA DE DÉBITO EDA / COLONOSCOPIA - HC BAURU
                 <div>(CAIXA INDIVIDUAL)</div>
               </div>
-              <div style="width:${isBlank ? "44px" : "70px"};"></div>
+              <div style="width:${isBlankMode ? "44px" : "70px"};"></div>
             </div>
 
             <div class="hc-top-grid">
@@ -1979,11 +2048,11 @@
                 <table class="hc-seal-tbl">
                   <tr>
                     <td class="lbl">LACRE<br>AMARELO</td>
-                    <td class="val">${(num > 0 && !isBlank) ? safeYellow : ""}</td>
+                    <td class="val">${num > 0 ? safeYellow : ""}</td>
                   </tr>
                   <tr>
                     <td class="lbl">LACRE<br>VERMELHO</td>
-                    <td class="val">${(num > 0 && !isBlank) ? safeRed : ""}</td>
+                    <td class="val">${num > 0 ? safeRed : ""}</td>
                   </tr>
                 </table>
               </div>
@@ -2026,20 +2095,41 @@
           </div>
         </div>
       `;
-
-      if (isBlank) {
-        return `
-          ${singleSlipHtml}
-          <div class="hc-cut-col"><span>✂ CORTE AQUI (2 FICHAS)</span></div>
-          ${singleSlipHtml}
-        `;
-      }
-      return singleSlipHtml;
     }
 
-    function buildStandalonePrintCss(isBlank) {
-      const pageSize = isBlank ? "A4 landscape" : "A4 portrait";
-      const pageMargin = isBlank ? "4mm" : "5mm";
+    function buildBatchSheetsMarkup(boxesList, isLandscapeTwoUp) {
+      if (!isLandscapeTwoUp) {
+        return boxesList.map((b) => `
+          <div class="hc-sheet-page">
+            ${buildSingleSlipMarkup(b.boxNumber || 0, false, b)}
+          </div>
+        `).join("");
+      }
+
+      const pages = [];
+      for (let i = 0; i < boxesList.length; i += 2) {
+        const leftBox = boxesList[i];
+        const rightBox = boxesList[i + 1] || null;
+
+        const leftHtml = buildSingleSlipMarkup(leftBox.boxNumber || 0, true, leftBox);
+        const rightHtml = rightBox
+          ? buildSingleSlipMarkup(rightBox.boxNumber || 0, true, rightBox)
+          : `<div class="hc-slip"></div>`;
+
+        pages.push(`
+          <div class="hc-sheet-page">
+            ${leftHtml}
+            <div class="hc-cut-col"><span>✂ CORTE AQUI (2 FICHAS)</span></div>
+            ${rightHtml}
+          </div>
+        `);
+      }
+      return pages.join("");
+    }
+
+    function buildStandalonePrintCss(isLandscapeTwoUp) {
+      const pageSize = isLandscapeTwoUp ? "A4 landscape" : "A4 portrait";
+      const pageMargin = isLandscapeTwoUp ? "4mm" : "5mm";
       return `
         @page { size: ${pageSize}; margin: ${pageMargin}; }
         * { box-sizing: border-box; }
@@ -2079,61 +2169,40 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-bottom: ${isBlank ? "1.5px" : "2px"} solid #0f172a;
-          padding-bottom: ${isBlank ? "4px" : "6px"};
-          margin-bottom: ${isBlank ? "5px" : "8px"};
+          border-bottom: ${isLandscapeTwoUp ? "1.5px" : "2px"} solid #0f172a;
+          padding-bottom: ${isLandscapeTwoUp ? "4px" : "6px"};
+          margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"};
         }
-        .hc-logo { font-weight: 900; font-size: ${isBlank ? "13px" : "18px"}; letter-spacing: -0.5px; line-height: ${isBlank ? "1" : "1.05"}; color: #0f172a; }
-        .hc-logo small { display: block; font-size: ${isBlank ? "6px" : "8px"}; font-weight: 700; }
-        .hc-title { text-align: center; font-weight: 800; font-size: ${isBlank ? "9.5px" : "12.5px"}; color: #0f172a; line-height: ${isBlank ? "1.15" : "1.2"}; }
-        .hc-title div { font-size: ${isBlank ? "8px" : "10.5px"}; font-weight: 700; }
+        .hc-logo { font-weight: 900; font-size: ${isLandscapeTwoUp ? "13px" : "18px"}; letter-spacing: -0.5px; line-height: ${isLandscapeTwoUp ? "1" : "1.05"}; color: #0f172a; }
+        .hc-logo small { display: block; font-size: ${isLandscapeTwoUp ? "6px" : "8px"}; font-weight: 700; }
+        .hc-title { text-align: center; font-weight: 800; font-size: ${isLandscapeTwoUp ? "9.5px" : "12.5px"}; color: #0f172a; line-height: ${isLandscapeTwoUp ? "1.15" : "1.2"}; }
+        .hc-title div { font-size: ${isLandscapeTwoUp ? "8px" : "10.5px"}; font-weight: 700; }
         .hc-top-grid {
           display: grid;
-          grid-template-columns: ${isBlank ? "1.55fr 1fr" : "1.45fr 1fr"};
-          gap: ${isBlank ? "5px" : "10px"};
-          margin-bottom: ${isBlank ? "5px" : "8px"};
+          grid-template-columns: ${isLandscapeTwoUp ? "1.55fr 1fr" : "1.45fr 1fr"};
+          gap: ${isLandscapeTwoUp ? "5px" : "10px"};
+          margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"};
           align-items: stretch;
         }
         .hc-patient-box {
-          border: 1px solid #1e293b;
-          border-radius: ${isBlank ? "2px" : "3px"};
-          padding: ${isBlank ? "4px 6px" : "7px 10px"};
-          font-size: ${isBlank ? "7.8px" : "9.5px"};
+          border: 1.5px dashed #334155;
+          border-radius: 4px;
+          padding: ${isLandscapeTwoUp ? "6px" : "10px"};
+          font-size: ${isLandscapeTwoUp ? "8px" : "10px"};
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
-          gap: ${isBlank ? "4px" : "6px"};
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          min-height: ${isLandscapeTwoUp ? "54px" : "70px"};
         }
-        .hc-p-header {
-          border-bottom: 1px solid #334155;
-          padding-bottom: ${isBlank ? "2px" : "3px"};
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 3px;
-          white-space: nowrap;
-        }
-        .hc-p-row { display: flex; align-items: baseline; gap: ${isBlank ? "3px" : "5px"}; }
-        .hc-p-lbl { font-weight: 700; white-space: nowrap; color: #0f172a; }
-        .hc-p-line {
-          flex: 1;
-          border-bottom: 1px solid #334155;
-          height: ${isBlank ? "11px" : "13px"};
-          padding-left: ${isBlank ? "2px" : "3px"};
-          font-family: "Courier New", monospace;
-          font-weight: 700;
-          font-size: ${isBlank ? "8px" : "10px"};
-          white-space: nowrap;
-          overflow: hidden;
-        }
-        .hc-p-static { font-family: "Courier New", monospace; font-weight: 700; font-size: ${isBlank ? "7.8px" : "10px"}; white-space: nowrap; }
         .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
-        .hc-date-line { text-align: center; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; margin-bottom: ${isBlank ? "2px" : "4px"}; color: #0f172a; }
-        .hc-date-line span { display: block; font-size: ${isBlank ? "9.5px" : "12.5px"}; margin-top: ${isBlank ? "1px" : "2px"}; letter-spacing: ${isBlank ? "0.5px" : "1px"}; }
+        .hc-date-line { text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; margin-bottom: ${isLandscapeTwoUp ? "2px" : "4px"}; color: #0f172a; }
+        .hc-date-line span { display: block; font-size: ${isLandscapeTwoUp ? "9.5px" : "12.5px"}; margin-top: ${isLandscapeTwoUp ? "1px" : "2px"}; letter-spacing: ${isLandscapeTwoUp ? "0.5px" : "1px"}; }
         .hc-seal-tbl { width: 100%; border-collapse: collapse; }
-        .hc-seal-tbl td { border: 1px solid #1e293b; padding: ${isBlank ? "3px 4px" : "4.5px 6px"}; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; }
-        .hc-seal-tbl td.lbl { background: #f1f5f9; width: ${isBlank ? "44%" : "42%"}; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
-        .hc-seal-tbl td.val { font-family: "Courier New", monospace; font-size: ${isBlank ? "10px" : "13.5px"}; text-align: center; }
+        .hc-seal-tbl td { border: 1px solid #1e293b; padding: ${isLandscapeTwoUp ? "3px 4px" : "4.5px 6px"}; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; }
+        .hc-seal-tbl td.lbl { background: #f1f5f9; width: ${isLandscapeTwoUp ? "44%" : "42%"}; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
+        .hc-seal-tbl td.val { font-family: "Courier New", monospace; font-size: ${isLandscapeTwoUp ? "10px" : "13.5px"}; text-align: center; }
         .hc-strip-title {
           background: #1e293b;
           color: #fff;
@@ -2141,56 +2210,62 @@
           print-color-adjust: exact;
           text-align: center;
           font-weight: 800;
-          font-size: ${isBlank ? "8px" : "10.5px"};
-          padding: ${isBlank ? "2px" : "3px"};
+          font-size: ${isLandscapeTwoUp ? "8px" : "10.5px"};
+          padding: ${isLandscapeTwoUp ? "2px" : "3px"};
           border: 1px solid #1e293b;
         }
         .hc-strip-grid {
           border: 1px solid #1e293b;
           border-top: none;
-          padding: ${isBlank ? "3.5px 5px" : "5px 8px"};
+          padding: ${isLandscapeTwoUp ? "3.5px 5px" : "5px 8px"};
           display: grid;
-          grid-template-columns: repeat(${isBlank ? "9" : "13"}, 1fr);
-          gap: ${isBlank ? "2.5px" : "4px"};
-          font-size: ${isBlank ? "8px" : "10px"};
+          grid-template-columns: repeat(${isLandscapeTwoUp ? "9" : "13"}, 1fr);
+          gap: ${isLandscapeTwoUp ? "2.5px" : "4px"};
+          font-size: ${isLandscapeTwoUp ? "8px" : "10px"};
           font-weight: 700;
-          margin-bottom: ${isBlank ? "5px" : "8px"};
+          margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"};
         }
-        .hc-chk-item { display: flex; align-items: center; gap: ${isBlank ? "2px" : "3px"}; }
+        .hc-chk-item { display: flex; align-items: center; gap: ${isLandscapeTwoUp ? "2px" : "3px"}; }
         .hc-chk-sq {
-          width: ${isBlank ? "8.5px" : "11px"};
-          height: ${isBlank ? "8.5px" : "11px"};
+          width: ${isLandscapeTwoUp ? "8.5px" : "11px"};
+          height: ${isLandscapeTwoUp ? "8.5px" : "11px"};
           border: 1px solid #1e293b;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          font-size: ${isBlank ? "7px" : "9px"};
+          font-size: ${isLandscapeTwoUp ? "7px" : "9px"};
           font-weight: 900;
         }
-        .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: ${isBlank ? "5px" : "8px"}; font-size: ${isBlank ? "7.3px" : "9.5px"}; }
+        .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"}; font-size: ${isLandscapeTwoUp ? "7.3px" : "9.5px"}; }
         .hc-med-tbl th {
           background: #e2e8f0;
           color: #0f172a;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
           border: 1px solid #1e293b;
-          padding: ${isBlank ? "2.5px 3px" : "3.5px 6px"};
-          font-size: ${isBlank ? "7px" : "9px"};
+          padding: ${isLandscapeTwoUp ? "2.5px 3px" : "3.5px 6px"};
+          font-size: ${isLandscapeTwoUp ? "7px" : "9px"};
           font-weight: 800;
           text-transform: uppercase;
         }
-        .hc-med-tbl td { border: 1px solid #1e293b; padding: ${isBlank ? "2px 3px" : "2.5px 6px"}; vertical-align: middle; height: ${isBlank ? "18px" : "22px"}; }
-        .hc-barcode-svg { display: block; margin: 0 auto; width: ${isBlank ? "52px" : "74px"}; height: ${isBlank ? "12px" : "15px"}; }
-        .hc-sign { margin-top: ${isBlank ? "14mm" : "22px"}; text-align: center; font-size: ${isBlank ? "7.5px" : "9.5px"}; font-weight: 700; color: #0f172a; }
-        .hc-sign-line { width: ${isBlank ? "200px" : "270px"}; border-top: 1px solid #1e293b; margin: 0 auto ${isBlank ? "2px" : "3px"} auto; padding-top: ${isBlank ? "3px" : "4px"}; }
-        ${isBlank ? `
-          .hc-sheet-wrap {
+        .hc-med-tbl td { border: 1px solid #1e293b; padding: ${isLandscapeTwoUp ? "2px 3px" : "2.5px 6px"}; vertical-align: middle; height: ${isLandscapeTwoUp ? "18px" : "22px"}; }
+        .hc-barcode-svg { display: block; margin: 0 auto; width: ${isLandscapeTwoUp ? "52px" : "74px"}; height: ${isLandscapeTwoUp ? "12px" : "15px"}; }
+        .hc-sign { margin-top: ${isLandscapeTwoUp ? "14mm" : "22px"}; text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; color: #0f172a; }
+        .hc-sign-line { width: ${isLandscapeTwoUp ? "200px" : "270px"}; border-top: 1px solid #1e293b; margin: 0 auto ${isLandscapeTwoUp ? "2px" : "3px"} auto; padding-top: ${isLandscapeTwoUp ? "3px" : "4px"}; }
+        ${isLandscapeTwoUp ? `
+          .hc-sheet-page {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             gap: 6mm;
             height: 198mm;
             padding: 3mm 4mm;
             align-items: stretch;
+            page-break-after: always;
+            break-after: page;
+          }
+          .hc-sheet-page:last-child {
+            page-break-after: auto;
+            break-after: auto;
           }
           .hc-cut-col {
             display: flex;
@@ -2212,12 +2287,13 @@
           }
           .hc-slip { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; }
         ` : `
-          .hc-sheet-wrap { display: block; padding: 5mm 8mm; }
+          .hc-sheet-page { display: block; padding: 5mm 8mm; page-break-after: always; break-after: page; }
+          .hc-sheet-page:last-child { page-break-after: auto; break-after: auto; }
         `}
       `;
     }
 
-    function renderBarcodesInContainer(container, isBlank) {
+    function renderBarcodesInContainer(container, isLandscapeTwoUp) {
       if (typeof JsBarcode === "undefined") return;
       container.querySelectorAll(".hc-barcode-svg").forEach((svgEl) => {
         const codeVal = svgEl.getAttribute("data-code");
@@ -2225,8 +2301,8 @@
           try {
             JsBarcode(svgEl, codeVal, {
               format: "CODE128",
-              width: isBlank ? 0.78 : 0.95,
-              height: isBlank ? 12 : 15,
+              width: isLandscapeTwoUp ? 0.78 : 0.95,
+              height: isLandscapeTwoUp ? 12 : 15,
               displayValue: false,
               margin: 0,
               lineColor: "#000000",
@@ -2260,7 +2336,7 @@
               </button>
             </div>
           </div>
-          <div id="inlinePrintFallbackBody" class="p-4 sm:p-6 bg-slate-100 overflow-x-auto"></div>
+          <div id="inlinePrintFallbackBody" class="p-4 sm:p-6 bg-slate-100 overflow-x-auto space-y-4"></div>
         </div>
       `;
       document.body.appendChild(modal);
@@ -2272,9 +2348,8 @@
       document.body.style.overflow = "";
     };
 
-    function openInlinePrintFallbackModal(num, type, box, reasonText) {
+    function openInlinePrintFallbackModal(boxesList, isLandscapeTwoUp, reasonText) {
       ensureInlineFallbackPreviewModal();
-      const isBlank = type === "blank";
       const modal = document.getElementById("inlinePrintFallbackModal");
       const hint = document.getElementById("inlinePrintFallbackHint");
       const body = document.getElementById("inlinePrintFallbackBody");
@@ -2284,12 +2359,11 @@
         hint.textContent = reasonText || "A abertura de nova aba foi bloqueada ou não suportada pelo quadro embutido.";
       }
 
-      const styleTag = `<style>${buildStandalonePrintCss(isBlank)}</style>`;
-      const wrapClass = isBlank ? "hc-sheet-wrap bg-white shadow" : "hc-sheet-wrap bg-white shadow mx-auto max-w-[210mm]";
+      const styleTag = `<style>${buildStandalonePrintCss(isLandscapeTwoUp)}</style>`;
       if (body) {
-        body.innerHTML = `${styleTag}<div id="inlineFallbackSheet" class="${wrapClass}">${buildPrintMarkup(num, type, box)}</div>`;
+        body.innerHTML = `${styleTag}<div id="inlineFallbackSheet">${buildBatchSheetsMarkup(boxesList, isLandscapeTwoUp)}</div>`;
         const sheetEl = body.querySelector("#inlineFallbackSheet");
-        if (sheetEl) renderBarcodesInContainer(sheetEl, isBlank);
+        if (sheetEl) renderBarcodesInContainer(sheetEl, isLandscapeTwoUp);
       }
 
       if (printBtn) {
@@ -2308,10 +2382,9 @@
       }
     }
 
-    function openStandalonePrintTab(num, type, box) {
-      const isBlank = type === "blank";
-      const markup = buildPrintMarkup(num, type, box);
-      const css = buildStandalonePrintCss(isBlank);
+    function openStandalonePrintTab(boxesList, isLandscapeTwoUp) {
+      const markup = buildBatchSheetsMarkup(boxesList, isLandscapeTwoUp);
+      const css = buildStandalonePrintCss(isLandscapeTwoUp);
       const docHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2322,10 +2395,10 @@
 </head>
 <body>
   <div class="hc-print-toolbar">
-    <span>Ficha de Débito — Pronta para impressão</span>
+    <span>Ficha de Débito — Pronta para impressão (${boxesList.length} ${boxesList.length === 1 ? "ficha" : "fichas"})</span>
     <button type="button" onclick="window.print()">Imprimir Novamente</button>
   </div>
-  <div class="hc-sheet-wrap">${markup}<\/div>
+  <div>${markup}<\/div>
   <script>
     window.addEventListener("load", function () {
       if (typeof JsBarcode !== "undefined") {
@@ -2335,8 +2408,8 @@
             try {
               JsBarcode(svgEl, codeVal, {
                 format: "CODE128",
-                width: ${isBlank ? 0.78 : 0.95},
-                height: ${isBlank ? 12 : 15},
+                width: ${isLandscapeTwoUp ? 0.78 : 0.95},
+                height: ${isLandscapeTwoUp ? 12 : 15},
                 displayValue: false,
                 margin: 0,
                 lineColor: "#000000",
@@ -2367,10 +2440,9 @@
           try { URL.revokeObjectURL(blobUrl); } catch (e) {}
         }
         openInlinePrintFallbackModal(
-          num,
-          type,
-          box,
-          "O Google Sites ou o navegador impediu abrir uma nova aba a partir do quadro embutido. A ficha foi exibida abaixo para visualização."
+          boxesList,
+          isLandscapeTwoUp,
+          "O Google Sites ou o navegador impediu abrir uma nova aba a partir do quadro embutido. As fichas foram exibidas abaixo."
         );
         return;
       }
@@ -2382,25 +2454,17 @@
       }, 30000);
     }
 
-    window.executePrintA4 = function () {
-      const rawVal = document.getElementById("printBoxSelect").value;
-      const num = rawVal === "0" ? 0 : (Number(rawVal) || 0);
-      const type = document.getElementById("printTypeSelect").value;
-      const box = num > 0 ? (boxesState[num] || { boxNumber: num }) : { boxNumber: 0 };
-      closePrintModal();
-
-      const isBlank = type === "blank";
+    function dispatchPrintJob(boxesList, isLandscapeTwoUp) {
       const isEmbedded = window.self !== window.top;
-
       if (isEmbedded) {
-        openStandalonePrintTab(num, type, box);
+        openStandalonePrintTab(boxesList, isLandscapeTwoUp);
         return;
       }
 
       const printArea = document.getElementById("printArea");
       const pageRuleEl = document.getElementById("dynamicPrintPageRule");
 
-      if (isBlank) {
+      if (isLandscapeTwoUp) {
         pageRuleEl.textContent = "@media print { @page { size: A4 landscape; margin: 4mm; } }";
         printArea.className = "print-mode-blank";
       } else {
@@ -2408,9 +2472,44 @@
         printArea.className = "print-mode-conference";
       }
 
-      printArea.innerHTML = buildPrintMarkup(num, type, box);
-      renderBarcodesInContainer(printArea, isBlank);
+      printArea.innerHTML = buildBatchSheetsMarkup(boxesList, isLandscapeTwoUp);
+      renderBarcodesInContainer(printArea, isLandscapeTwoUp);
       setTimeout(() => window.print(), 200);
+    }
+
+    window.executeBatchPrint = function (mode) {
+      let targetBoxes = [];
+      if (mode === "today") {
+        targetBoxes = getBoxesUpdatedToday();
+        if (targetBoxes.length === 0) {
+          showToast("Nenhuma caixa foi atualizada hoje para imprimir.", "warning");
+          return;
+        }
+      } else if (mode === "selected") {
+        if (selectedBoxesForPrint.size === 0) {
+          showToast("Marque pelo menos uma caixa nas caixinhas do painel antes de imprimir.", "warning");
+          return;
+        }
+        targetBoxes = Array.from(selectedBoxesForPrint)
+          .sort((a, b) => a - b)
+          .map((num) => boxesState[num])
+          .filter(Boolean);
+      }
+
+      closePrintModal();
+      dispatchPrintJob(targetBoxes, true);
+    };
+
+    window.executePrintA4 = function () {
+      const rawVal = document.getElementById("printBoxSelect").value;
+      const num = rawVal === "0" ? 0 : (Number(rawVal) || 0);
+      const type = document.getElementById("printTypeSelect").value;
+      const box = num > 0 ? (boxesState[num] || { boxNumber: num }) : { boxNumber: 0 };
+      closePrintModal();
+
+      const isLandscapeTwoUp = type === "blank";
+      const list = isLandscapeTwoUp && num === 0 ? [box, box] : [box];
+      dispatchPrintJob(list, isLandscapeTwoUp);
     };
 
     // =========================================================================
@@ -2764,10 +2863,7 @@
         return;
       }
 
-      const currentCount = Array.isArray(historyRecords) ? historyRecords.length : 0;
-      const badgeEl = document.getElementById("historyCountBadge");
-      const badgeCount = badgeEl ? parseInt(badgeEl.textContent, 10) || 0 : 0;
-      const effectiveCount = Math.max(currentCount, badgeCount);
+      const effectiveCount = Array.isArray(historyRecords) ? historyRecords.length : 0;
 
       if (effectiveCount === 0) {
         showToast("O histórico já está vazio.", "warning");
@@ -2838,11 +2934,11 @@
         viewPainel.classList.remove("hidden");
         viewHistorico.classList.add("hidden");
         btnPainel.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow";
-        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60 flex items-center gap-1.5";
+        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60";
       } else {
         viewPainel.classList.add("hidden");
         viewHistorico.classList.remove("hidden");
-        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow flex items-center gap-1.5";
+        btnHistorico.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow";
         btnPainel.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/60";
         renderHistoryList();
       }
