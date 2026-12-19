@@ -861,7 +861,7 @@
           class="w-full p-3.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 text-left transition flex items-center justify-between gap-3">
           <div>
             <p class="text-xs sm:text-sm font-extrabold text-emerald-950">1. Imprimir todas as caixas atualizadas hoje</p>
-            <p class="text-[11px] text-emerald-800 mt-0.5">Usa sempre os lacres da última atualização de hoje (sem repetir caixas)</p>
+            <p class="text-[11px] text-emerald-800 mt-0.5">Somente caixas prontas atualizadas hoje, com os lacres atuais</p>
           </div>
           <span id="printTodayCountBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">
             0 caixas
@@ -2344,23 +2344,54 @@
       const today = getTodayISO();
       const updatedMap = new Map();
 
-      // Verifica histórico de hoje primeiro (mais recentes no topo)
-      historyRecords.forEach((rec) => {
-        const recDate = extractRecordDateISO(rec.timestamp);
-        if (recDate === today) {
-          const bNum = Number(rec.boxNumber);
-          if (bNum >= 1 && bNum <= 25 && !updatedMap.has(bNum)) {
-            updatedMap.set(bNum, boxesState[bNum]);
+      const movementDateISO = (value) => {
+        if (!value) return "";
+        const str = String(value).trim();
+        if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+          const date = new Date(str);
+          if (!Number.isNaN(date.getTime())) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
           }
+        }
+        return extractRecordDateISO(str);
+      };
+
+      const isReadyToPrint = (box) => Boolean(
+        box &&
+        box.status === "pronta" &&
+        /^\d{1,20}$/.test(normalizeSeal(box.lacreAmareloAtual)) &&
+        /^\d{1,20}$/.test(normalizeSeal(box.lacreVermelhoAtual))
+      );
+
+      const addIfReady = (box) => {
+        const bNum = Number(box && box.boxNumber);
+        if (bNum >= 1 && bNum <= 25 && isReadyToPrint(box) && !updatedMap.has(bNum)) {
+          updatedMap.set(bNum, box);
+        }
+      };
+
+      // Verifica histórico movimentado hoje primeiro (mais recentes no topo).
+      // updatedAt/restockedAt/transições reconhecem uma pendência antiga
+      // reposta e fechada hoje, mesmo com procedimento de outro dia.
+      historyRecords.forEach((rec) => {
+        const movementDates = [rec.timestamp, rec.updatedAt, rec.restockedAt];
+        if (Array.isArray(rec.sealTransitions)) {
+          rec.sealTransitions.forEach((transition) => movementDates.push(transition && transition.at));
+        }
+        if (movementDates.some((value) => movementDateISO(value) === today)) {
+          addIfReady(boxesState[Number(rec.boxNumber)]);
         }
       });
 
-      // Garante também qualquer caixa cuja data de última atualização seja hoje
+      // Garante também qualquer caixa movimentada hoje pelo estado atual.
       for (let i = 1; i <= 25; i++) {
         const box = boxesState[i];
-        const boxDate = extractRecordDateISO(box.lastUpdated);
-        if (boxDate === today && box.responsavelPlantao !== "Estoque Inicial" && !updatedMap.has(i)) {
-          updatedMap.set(i, box);
+        if (!box || box.responsavelPlantao === "Estoque Inicial") continue;
+        if ([box.lastUpdated, box.lastMovementAt].some((value) => movementDateISO(value) === today)) {
+          addIfReady(box);
         }
       }
 
