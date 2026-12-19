@@ -1,49 +1,110 @@
-# Endoscopy & Colonoscopy Kit Tracker (Caixas EDA)
+# Endoscopy & Colonoscopy Kit Tracker
 
 > [Leia em português](README.pt-BR.md)
 
-Web application developed to support daily kit assembly, tamper-evident seal tracking, medication consumption/restocking workflows, and shift handoffs across **25 standardized procedure kits (01 to 25)** for Upper Gastrointestinal Endoscopy (EGD / *EDA*) and Colonoscopy.
+A web application created to bring traceability to the daily assembly, sealing, medication consumption, restocking and shift handoff of **25 standardized kits** used for upper gastrointestinal endoscopy (EGD, or *EDA* in Portuguese) and colonoscopy.
 
-> **Live Demo:** [https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/](https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/)
+> **Public demo:** https://danielmoreira-dev.github.io/Endoscopy-Colonoscopy-Kit-Tracker-/
+>
+> ⚠️ **Use fictitious data only.** The public demo is a portfolio version. Never enter real patient, staff or institutional information.
 
----
+## Project status
 
-## 🎯 Origin & Operational Problem
+The application was built from a real hospital-pharmacy workflow and is **under evaluation for possible institutional implementation**. The public repository contains the portfolio/demo version, separated from any restricted operational environment and database.
 
-This project was born directly from a day-to-day operational need faced by me and fellow pharmacists during our regular work routine. As part of our daily responsibilities, we prepare and manage these kits and needed a reliable way to keep track of what happened with each box—previously, we lacked clear, structured traceability and a dependable history of seal changes, medication usage, and pending restocks.
+## The operational problem
 
-In workflows involving controlled medications (regulated under Brazilian Ordinance 344 / *Portaria 344*) and general medications across shifts and workstations, relying on scattered or manual notes makes it easy to lose track of seal numbers or pending replenishment. This tool centralizes that routine into a clear workflow that enforces seal and restocking checks before saving, preserves a searchable shift history, and generates standardized A4 debit/audit sheets with barcodes.
+Before this project, there was no structured and dependable record showing, for each kit:
 
----
+- who opened or checked it;
+- when it was used;
+- which medications and supplies were consumed;
+- which yellow and red seals were removed and applied;
+- what still needed to be restocked before the kit could be considered ready again.
 
-## ⚙️ Key Features
+That gap is especially sensitive when a kit contains controlled medications regulated in Brazil by **Ordinance 344/1998 (*Portaria 344/98*)**. Scattered notes across shifts and workstations make seal numbers, pending restocks and consumption history difficult to reconcile.
 
-* **25-Kit Status Dashboard (`01`–`25`):** Quick status overview for each kit (**Ready** / *Pronta* or **Pending Restock** / *Com Pendências*), previous and current yellow/red seal numbers, last recorded entry, status filters, and instant search.
-* **Consumption & Restocking Workflow:** Tracks controlled medications (Portaria 344) and general medications against standard kit quantities, summarizes used items, and prevents marking a kit as **Ready** until restocking is confirmed.
-* **Seal Replacement / Monthly Audit Mode:** Dedicated mode for kits opened without medication consumption (such as expiration checks, accidental seal breaks, or routine inspections), recording the reason and updated closing seals.
-* **Mandatory Closing Seal Validation:** Requires new yellow and red closing seal numbers before saving a record.
-* **Shift Handoff & Movement History:** Filterable log by date range, kit number, movement type, and keyword search, displaying timestamps, responsible staff, seal transitions, and used medications.
-* **Offline Resilience & Cloud Sync:** Saves state locally in the browser (`localStorage`), syncs with Google Sheets via Google Apps Script, flags unsent records as **Pending sync** (*Pendente de envio*) when a network or sync issue occurs, and provides one-click retry for pending syncs.
-* **CSV Export & A4 Sheet Printing:** Exports consumption history to **CSV** (Excel-compatible) and generates printable **A4 Debit Sheets** (blank sheets for sealed kits or conference copies with Code 128 barcodes).
-* **Creator Mode:** PIN-protected administrative controls for JSON backup/restore and double-confirmed local history clearing.
+The tracker centralizes this routine in one workflow designed around the pharmacy team's real process.
 
----
+## What the application does
 
-## 🛠️ Tech Stack
+- **25-kit dashboard:** status of kits `01`–`25` as **Ready** or **Pending Restock**, current and previous yellow/red seals, latest movement, filters and search.
+- **Consumption recording:** controlled and general medications recorded against the standard quantity for each kit.
+- **Restocking workflow:** consumed items remain visible as pending until restocking is confirmed.
+- **Seal replacement and inspection mode:** records kits opened without medication consumption, such as expiry checks, accidental seal breaks and routine inspections, together with the reason and new closing seals.
+- **Seal validation:** seals are numeric with variable length; removed seals are locked, active seals cannot be reused on another kit, a pending kit may remain open or record optional new seals, and a restocked kit can only close with both new yellow and red seals.
+- **Shift history:** searchable movement log with date/time, responsible staff member, kit, movement type, seal transition and consumed items.
+- **Local persistence and synchronization:** state is saved in the browser with `localStorage`. A configured deployment can synchronize records through Google Apps Script to a restricted Google Sheet, flag failed submissions as pending and retry them.
+- **CSV export:** consumption history can be exported in an Excel-compatible CSV format.
+- **A4 audit/restocking sheets:** printable sheets with Code 128 barcodes, including an option to print all 25 kits with their current seals.
+- **Creator mode:** PIN-protected administrative controls for JSON backup/restore and double-confirmed clearing of local history.
 
-* **Frontend:** HTML5, Vanilla JavaScript, Tailwind CSS
-* **Barcodes:** JsBarcode (Code 128)
-* **Backend / Sync:** Google Apps Script & Google Sheets
-* **Hosting:** GitHub Pages
+## How it works
 
----
+```text
+Pharmacy workstation
+        │
+        ▼
+Web application (HTML + Vanilla JavaScript)
+        │
+        ├── Local browser storage for resilience
+        │
+        └── Google Apps Script endpoint
+                    │
+                    ▼
+          Restricted Google Sheet
+          (operational history)
+```
 
-## 🔒 Data Privacy & Scope
+The public demo is not connected to an institutional database. In a configured deployment, the backing spreadsheet must remain restricted to authorized personnel, and users should not be able to edit the underlying records directly.
 
-This repository contains **only the client-side web application source code**. No patient records, clinical data, institution names, or operational logs are stored in GitHub. Remote synchronization connects to a configured Google Apps Script endpoint, and any backing spreadsheet should remain restricted to authorized personnel.
+## Technology
 
----
+- **Frontend:** HTML5, Vanilla JavaScript and Tailwind CSS
+- **Barcodes:** JsBarcode (Code 128)
+- **Synchronization:** Google Apps Script and Google Sheets
+- **Hosting:** GitHub Pages
 
-## 👤 Author
+## Running locally
 
-Built by **Daniel Jardim Moreira** — Hospital Pharmacist & Software Engineer.
+Clone the repository and open `index.html` in a browser, or serve the folder with any static-file server:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+Synchronization requires a separately configured Google Apps Script endpoint. Do not use a production endpoint or real operational data for local testing.
+
+## Testing
+
+The main workflow has been tested with fictitious data in 20 automated scenarios, including:
+
+- recording consumption of general and controlled medications;
+- updating kit status and dashboard indicators;
+- persisting data after reloading the page;
+- searching and filtering kits and history;
+- replacing seals;
+- confirming restocking;
+- exporting the history to CSV.
+
+## Roadmap
+
+- Strengthen synchronization confirmation, idempotency and conflict handling in configured deployments.
+- Add a procedure field to the consumption record.
+- Add screenshots and a short demonstration video.
+- Continue accessibility and small-screen improvements.
+
+## Data privacy and scope
+
+This repository contains only the client-side application source code and portfolio documentation. It does **not** contain patient records, clinical data, operational logs or institutional database contents.
+
+Anyone testing the public demo must use fictitious data only. A real deployment requires institutional authorization, access control, backup procedures and compliance with local health-data and medication-control requirements.
+
+## Author
+
+Built by **Daniel Jardim Moreira** — Hospital Pharmacist and Software Engineer.
+
+- GitHub: https://github.com/DanielMoreira-dev
+- LinkedIn: https://www.linkedin.com/in/moreira-97

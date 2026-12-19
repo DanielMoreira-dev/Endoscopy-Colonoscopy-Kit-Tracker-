@@ -92,26 +92,29 @@
       #printArea.print-mode-blank .hc-title div { font-size: 8px; font-weight: 700; }
       #printArea.print-mode-blank .hc-top-grid {
         display: grid;
-        grid-template-columns: 1.55fr 1fr;
-        gap: 5px;
-        margin-bottom: 5px;
+        grid-template-columns: 102mm minmax(28mm, 1fr);
+        gap: 4mm;
+        margin-bottom: 4px;
         align-items: stretch;
       }
       #printArea.print-mode-blank .hc-patient-box {
         border: 1.5px dashed #334155;
         border-radius: 4px;
-        padding: 6px;
-        font-size: 8px;
+        padding: 3px 5px;
+        font-size: 7.5px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         text-align: center;
-        min-height: 54px;
+        width: 102mm;
+        min-width: 102mm;
+        height: 43mm;
+        min-height: 43mm;
       }
-      #printArea.print-mode-blank .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
-      #printArea.print-mode-blank .hc-date-line { text-align: center; font-size: 7.5px; font-weight: 700; margin-bottom: 2px; }
-      #printArea.print-mode-blank .hc-date-line span { display: block; font-size: 9.5px; margin-top: 1px; letter-spacing: 0.5px; }
+      #printArea.print-mode-blank .hc-seals-col { display: flex; flex-direction: column; justify-content: flex-start; gap: 3mm; padding-top: 1mm; }
+      #printArea.print-mode-blank .hc-date-line { text-align: center; font-size: 7.5px; font-weight: 700; margin-bottom: 0; border: 1px solid #1e293b; border-radius: 3px; padding: 2.5px 4px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea.print-mode-blank .hc-date-line span { display: block; font-size: 9px; margin-top: 1.5px; letter-spacing: 0.5px; }
       #printArea.print-mode-blank .hc-seal-tbl { width: 100%; border-collapse: collapse; }
       #printArea.print-mode-blank .hc-seal-tbl td { border: 1px solid #1e293b; padding: 3px 4px; font-size: 7.5px; font-weight: 700; }
       #printArea.print-mode-blank .hc-seal-tbl td.lbl { background: #f1f5f9; width: 44%; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
@@ -130,40 +133,40 @@
       #printArea.print-mode-blank .hc-strip-grid {
         border: 1px solid #1e293b;
         border-top: none;
-        padding: 3.5px 5px;
+        padding: 2.5px 4px;
         display: grid;
         grid-template-columns: repeat(9, 1fr);
-        gap: 2.5px;
-        font-size: 8px;
+        gap: 2px;
+        font-size: 7.5px;
         font-weight: 700;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
       }
       #printArea.print-mode-blank .hc-chk-item { display: flex; align-items: center; gap: 2px; }
       #printArea.print-mode-blank .hc-chk-sq {
-        width: 8.5px;
-        height: 8.5px;
+        width: 8px;
+        height: 8px;
         border: 1px solid #1e293b;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 7px;
+        font-size: 6.8px;
         font-weight: 900;
       }
-      #printArea.print-mode-blank .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 7.3px; }
+      #printArea.print-mode-blank .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: 4px; font-size: 7px; }
       #printArea.print-mode-blank .hc-med-tbl th {
         background: #e2e8f0;
         color: #0f172a;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
         border: 1px solid #1e293b;
-        padding: 2.5px 3px;
-        font-size: 7px;
+        padding: 2px 2.5px;
+        font-size: 6.8px;
         font-weight: 800;
         text-transform: uppercase;
       }
-      #printArea.print-mode-blank .hc-med-tbl td { border: 1px solid #1e293b; padding: 2px 3px; vertical-align: middle; height: 18px; }
-      #printArea.print-mode-blank .hc-barcode-svg { display: block; margin: 0 auto; width: 52px; height: 12px; }
-      #printArea.print-mode-blank .hc-sign { margin-top: 14mm; text-align: center; font-size: 7.5px; font-weight: 700; line-height: 1.15; }
+      #printArea.print-mode-blank .hc-med-tbl td { border: 1px solid #1e293b; padding: 1.5px 2.5px; vertical-align: middle; height: 15.5px; }
+      #printArea.print-mode-blank .hc-barcode-svg { display: block; margin: 0 auto; width: 48px; height: 10.5px; }
+      #printArea.print-mode-blank .hc-sign { margin-top: 6mm; text-align: center; font-size: 7.5px; font-weight: 700; line-height: 1.15; }
       #printArea.print-mode-blank .hc-sign-line { width: 200px; border-top: 1px solid #1e293b; margin: 0 auto 2px auto; padding-top: 3px; }
 
       /* MODO 2: CÓPIA DE CONFERÊNCIA (1 FOLHA A4 RETRATO GRANDE E COMPLETA) */
@@ -194,26 +197,29 @@
       #printArea.print-mode-conference .hc-title div { font-size: 10.5px; font-weight: 700; margin-top: 1px; }
       #printArea.print-mode-conference .hc-top-grid {
         display: grid;
-        grid-template-columns: 1.45fr 1fr;
-        gap: 10px;
+        grid-template-columns: 104mm 1fr;
+        gap: 6mm;
         margin-bottom: 8px;
         align-items: stretch;
       }
       #printArea.print-mode-conference .hc-patient-box {
         border: 1.5px dashed #334155;
         border-radius: 4px;
-        padding: 10px;
+        padding: 6px 10px;
         font-size: 10px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         text-align: center;
-        min-height: 70px;
+        width: 104mm;
+        min-width: 104mm;
+        height: 44mm;
+        min-height: 44mm;
       }
-      #printArea.print-mode-conference .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
-      #printArea.print-mode-conference .hc-date-line { text-align: center; font-size: 9.5px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
-      #printArea.print-mode-conference .hc-date-line span { display: block; font-size: 12.5px; margin-top: 2px; letter-spacing: 1px; }
+      #printArea.print-mode-conference .hc-seals-col { display: flex; flex-direction: column; justify-content: flex-start; gap: 3.5mm; padding-top: 1mm; }
+      #printArea.print-mode-conference .hc-date-line { text-align: center; font-size: 9px; font-weight: 700; margin-bottom: 0; color: #0f172a; border: 1px solid #1e293b; border-radius: 3px; padding: 3.5px 6px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea.print-mode-conference .hc-date-line span { display: block; font-size: 11.5px; margin-top: 2px; letter-spacing: 1px; }
       #printArea.print-mode-conference .hc-seal-tbl { width: 100%; border-collapse: collapse; }
       #printArea.print-mode-conference .hc-seal-tbl td { border: 1px solid #1e293b; padding: 4.5px 6px; font-size: 9.5px; font-weight: 700; }
       #printArea.print-mode-conference .hc-seal-tbl td.lbl { background: #f1f5f9; width: 42%; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -340,6 +346,14 @@
 
   <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4">
+
+    <!-- Banner da Demonstração Pública -->
+    <div class="mb-4 bg-sky-50 border border-sky-300 rounded-2xl p-3.5 shadow-sm" role="note">
+      <p class="text-xs sm:text-sm text-sky-950">
+        <strong>Demonstração pública — use somente dados fictícios.</strong>
+        Não insira dados reais de pacientes, profissionais ou da instituição.
+      </p>
+    </div>
 
     <!-- Banner de Configuração Pendente -->
     <div id="configBanner" class="mb-4 bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
@@ -562,7 +576,7 @@
         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">1. Controle de Lacres da Caixa</h4>
-            <span class="text-xs text-slate-500">Informe o lacre rompido e o novo lacre ao fechar</span>
+            <span class="text-xs text-slate-500">Lacres removidos são automáticos e travados. Lacres novos são obrigatórios para fechar como Pronta e opcionais enquanto a caixa estiver pendente.</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -580,7 +594,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-amber-900/80 mb-1">Novo Lacre (Fechamento)</label>
-                  <input type="text" id="lacreAmareloNovo" placeholder="Novo nº amarelo"
+                  <input type="text" inputmode="numeric" autocomplete="off" id="lacreAmareloNovo" placeholder="Novo nº amarelo"
                     class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-amber-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
                 </div>
               </div>
@@ -600,7 +614,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-rose-900/80 mb-1">Novo Lacre (Fechamento)</label>
-                  <input type="text" id="lacreVermelhoNovo" placeholder="Novo nº vermelho"
+                  <input type="text" inputmode="numeric" autocomplete="off" id="lacreVermelhoNovo" placeholder="Novo nº vermelho"
                     class="w-full px-2.5 py-2 text-sm font-mono font-bold bg-white border border-rose-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
                 </div>
               </div>
@@ -634,19 +648,19 @@
             <!-- Campos de Paciente -->
             <div id="patientFieldsWrapper" class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Registro do Paciente (Prontuário)</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Registro do Paciente (Prontuário) <span class="text-slate-400 font-normal">(obrigatório se houver consumo)</span></label>
                 <input type="text" id="registroPaciente" placeholder="Ex: 2141956A"
                   class="w-full px-3 py-2 text-sm font-mono uppercase bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Paciente</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Paciente <span class="text-slate-400 font-normal">(obrigatório se houver consumo)</span></label>
                 <input type="text" id="nomePaciente" placeholder="Nome completo do paciente"
                   class="w-full px-3 py-2 text-sm uppercase bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Médico / CRM <span class="text-slate-400 font-normal">(Opcional)</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Médico / CRM <span class="text-slate-400 font-normal">(obrigatório se houver consumo)</span></label>
                 <input type="text" id="medicoCrm" placeholder=""
                   class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
@@ -739,12 +753,27 @@
             class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
             Cancelar
           </button>
-          <button type="submit"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center gap-2 transition">
+          <button type="submit" id="saveBoxBtn"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed">
             ✓ Salvar e Sincronizar
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE CONFIRMAÇÃO DO LANÇAMENTO ================= -->
+  <div id="confirmSaveModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="confirmSaveTitle">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4">
+        <h3 id="confirmSaveTitle" class="text-base font-bold">Confirmar lançamento</h3>
+        <p class="text-xs text-slate-300 mt-0.5">Confira os dados antes de gravar no histórico.</p>
+      </div>
+      <div id="confirmSaveSummary" class="p-5 text-sm text-slate-800 space-y-2"></div>
+      <div class="flex justify-end gap-2 px-5 pb-5">
+        <button type="button" onclick="closeConfirmSaveModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Voltar e corrigir</button>
+        <button type="button" id="confirmSaveBtn" onclick="confirmSaveBoxRecord()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-60 disabled:cursor-not-allowed">Confirmar e salvar</button>
+      </div>
     </div>
   </div>
 
@@ -846,6 +875,18 @@
           </span>
         </button>
 
+        <!-- Opção: Imprimir todas as 25 caixas com os lacres atuais -->
+        <button type="button" onclick="executeBatchPrint('all')"
+          class="w-full p-3.5 rounded-xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100/80 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-sky-950">Imprimir todas as caixas com os lacres atuais</p>
+            <p class="text-[11px] text-sky-800 mt-0.5">Gera todas as 25 caixas com os lacres atuais (2 fichas por folha na horizontal)</p>
+          </div>
+          <span id="printAllCountBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold">
+            25 caixas
+          </span>
+        </button>
+
         <!-- Opção 3: Imprimir 1 caixa individual -->
         <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
           <p class="text-xs sm:text-sm font-extrabold text-slate-900">3. Imprimir 1 caixa individual</p>
@@ -921,6 +962,9 @@
     const DEFAULT_SCRIPT_URL = "";
     let scriptUrl = localStorage.getItem("hc_eda_script_url") || DEFAULT_SCRIPT_URL;
     let defaultStaff = localStorage.getItem("hc_eda_default_staff") || "";
+    let currentLaunchEntryId = null;
+    let pendingSaveRecord = null;
+    let isSavingBoxRecord = false;
 
     function getTodayISO() {
       const now = new Date();
@@ -943,6 +987,43 @@
       if (parts.length !== 3) return str;
       const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`;
       return timePart ? `${formatted} às ${timePart}` : formatted;
+    }
+
+    function normalizeSeal(value) {
+      return String(value || "").replace(/\s+/g, "");
+    }
+
+    function isValidISODate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+      const [year, month, day] = String(value).split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }
+
+    function findActiveLaunchEntry(boxNumber, box) {
+      if (box && box.activeLaunchId) {
+        const byId = historyRecords.find((rec) => rec.id === box.activeLaunchId || rec.eventId === box.activeLaunchId);
+        if (byId) return byId;
+      }
+      return historyRecords.find((rec) =>
+        Number(rec.boxNumber) === Number(boxNumber) &&
+        rec.operationMode === "consumo" &&
+        rec.status === "pendente"
+      ) || null;
+    }
+
+    function getRemovedSeals(box) {
+      if (!box) return { yellow: "", red: "" };
+      if (box.status === "pronta") {
+        return {
+          yellow: normalizeSeal(box.lacreAmareloAtual),
+          red: normalizeSeal(box.lacreVermelhoAtual)
+        };
+      }
+      return {
+        yellow: normalizeSeal(box.lacreAmareloAnterior),
+        red: normalizeSeal(box.lacreVermelhoAnterior)
+      };
     }
 
     function createInitialBoxes() {
@@ -969,6 +1050,7 @@
           medicoCrm: "",
           responsavelPlantao: "Estoque Inicial",
           consumption: {},
+          activeLaunchId: "",
           isExample: false
         };
       }
@@ -1001,13 +1083,13 @@
       const badge = document.getElementById("syncBadge");
       if (mode === "online") {
         badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-700/60 transition cursor-pointer";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${text}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${escapeHtmlText(text)}`;
       } else if (mode === "syncing") {
         badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-700/60 transition cursor-pointer";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> ${text}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span> ${escapeHtmlText(text)}`;
       } else if (mode === "error") {
         badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-700/60 transition cursor-pointer";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${text}`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> ${escapeHtmlText(text)}`;
       } else {
         badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Conectar Planilha`;
@@ -1076,13 +1158,16 @@
               medicoCrm: b.lastDoctor || b.medicoCrm || "",
               responsavelPlantao: b.lastStaff || b.responsavelPlantao || "",
               consumption: b.pending || b.consumption || {},
+              activeLaunchId: b.activeLaunchId || (boxesState[num] && boxesState[num].activeLaunchId) || "",
               isExample: false
             };
           });
           boxesState = nextBoxes;
 
           if (Array.isArray(data.history)) {
+            const localHistoryById = new Map(historyRecords.map((rec) => [String(rec.id || rec.eventId || ""), rec]));
             const mappedHistory = data.history.map((h) => {
+              const localEntry = localHistoryById.get(String(h.id || h.eventId || "")) || {};
               const itemsParsed = Array.isArray(h.items) && h.items.length > 0
                 ? h.items
                 : parseSummaryToItems(h.summary);
@@ -1091,7 +1176,9 @@
                 : (h.status || "pendente");
 
               return {
-                id: h.id || String(Math.random()),
+                ...localEntry,
+                id: h.id || localEntry.id || String(Math.random()),
+                eventId: h.eventId || h.id || localEntry.eventId || localEntry.id || "",
                 timestamp: h.date || h.timestamp || "",
                 boxNumber: Number(h.boxNum || h.boxNumber || 1),
                 status: inferredStatus,
@@ -1105,6 +1192,10 @@
                 medicoCrm: h.doctor || h.medicoCrm || "",
                 responsavelPlantao: h.staff || h.responsavelPlantao || "",
                 items: itemsParsed,
+                itemsConsumed: h.itemsConsumed || localEntry.itemsConsumed || itemsParsed,
+                itemsRestocked: h.itemsRestocked || localEntry.itemsRestocked || [],
+                restockedAt: h.restockedAt || localEntry.restockedAt || "",
+                restockedBy: h.restockedBy || localEntry.restockedBy || "",
                 rawSummary: h.summary || ""
               };
             });
@@ -1166,7 +1257,8 @@
           lastDoctor: b.medicoCrm || "",
           lastStaff: b.responsavelPlantao || "",
           lastSummary: b.operationMode === "lacre" ? "Apenas troca de lacre" : (usedSummary || "Kit completo"),
-          pending: b.consumption || {}
+          pending: b.consumption || {},
+          activeLaunchId: b.activeLaunchId || ""
         });
       }
 
@@ -1182,7 +1274,11 @@
           action: "updateBox",
           allBoxes: allBoxesArray,
           log: {
-            id: Date.now(),
+            id: historyEntry.id,
+            eventId: historyEntry.eventId || historyEntry.id,
+            status: historyEntry.status,
+            restockedAt: historyEntry.restockedAt || "",
+            restockedBy: historyEntry.restockedBy || "",
             date: historyEntry.timestamp,
             boxNum: historyEntry.boxNumber,
             type: historyEntry.operationMode,
@@ -1276,7 +1372,7 @@
           : "bg-rose-950 text-rose-100 border-rose-500";
 
       toast.className = `pointer-events-auto border-l-4 ${colors} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300`;
-      toast.innerHTML = `<span>${message}</span>`;
+      toast.innerHTML = `<span>${escapeHtmlText(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -1436,13 +1532,13 @@
                 <div class="bg-amber-50 border border-amber-200/90 rounded-lg px-2 py-1">
                   <span class="block text-[9px] font-bold uppercase text-amber-800 leading-none">Lacre Amarelo</span>
                   <span class="block text-xs font-mono font-extrabold text-amber-950 truncate mt-0.5">
-                    ${box.lacreAmareloAtual || (box.lacreAmareloAnterior ? `R:${box.lacreAmareloAnterior}` : "—")}
+                    ${escapeHtmlText(box.lacreAmareloAtual || (box.lacreAmareloAnterior ? `R:${box.lacreAmareloAnterior}` : "—"))}
                   </span>
                 </div>
                 <div class="bg-rose-50 border border-rose-200/90 rounded-lg px-2 py-1">
                   <span class="block text-[9px] font-bold uppercase text-rose-800 leading-none">Lacre Vermelho</span>
                   <span class="block text-xs font-mono font-extrabold text-rose-950 truncate mt-0.5">
-                    ${box.lacreVermelhoAtual || (box.lacreVermelhoAnterior ? `R:${box.lacreVermelhoAnterior}` : "—")}
+                    ${escapeHtmlText(box.lacreVermelhoAtual || (box.lacreVermelhoAnterior ? `R:${box.lacreVermelhoAnterior}` : "—"))}
                   </span>
                 </div>
               </div>
@@ -1464,7 +1560,7 @@
                 ${
                   box.nomePaciente || box.registroPaciente
                     ? `<p class="font-bold text-slate-900 truncate mt-0.5">
-                        ${box.registroPaciente ? `<span class="font-mono text-slate-600 font-semibold">[${box.registroPaciente}]</span> ` : ""}${box.nomePaciente || "Não informado"}
+                        ${box.registroPaciente ? `<span class="font-mono text-slate-600 font-semibold">[${escapeHtmlText(box.registroPaciente)}]</span> ` : ""}${escapeHtmlText(box.nomePaciente || "Não informado")}
                       </p>`
                     : `<p class="text-slate-400 italic mt-0.5">Nenhum uso registrado</p>`
                 }
@@ -1473,7 +1569,7 @@
           </div>
 
           <div class="px-2.5 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between gap-1.5">
-            <span class="truncate">Por: <strong class="text-slate-800">${box.responsavelPlantao || "—"}</strong></span>
+            <span class="truncate">Por: <strong class="text-slate-800">${escapeHtmlText(box.responsavelPlantao || "—")}</strong></span>
             <span class="shrink-0 font-medium text-slate-600">${box.lastUpdated ? formatDateBR(box.lastUpdated).split(" ")[0] : ""}</span>
           </div>
         `;
@@ -1539,17 +1635,24 @@
       if (box.isExample) exampleBanner.classList.remove("hidden");
       else exampleBanner.classList.add("hidden");
 
-      document.getElementById("lacreAmareloAnterior").value =
-        box.status === "pronta" ? box.lacreAmareloAtual || "" : box.lacreAmareloAnterior || "";
+      const activeLaunch = box.status === "pendente" ? findActiveLaunchEntry(boxNumber, box) : null;
+      currentLaunchEntryId = activeLaunch ? activeLaunch.id : null;
+      const removedSeals = getRemovedSeals(box);
+
+      // Lacres removidos são derivados do estado da caixa e nunca editáveis no formulário.
+      document.getElementById("lacreAmareloAnterior").value = removedSeals.yellow;
       document.getElementById("lacreAmareloNovo").value =
-        box.status === "pronta" ? "" : box.lacreAmareloAtual || "";
+        box.status === "pronta" ? "" : normalizeSeal(box.lacreAmareloAtual);
 
-      document.getElementById("lacreVermelhoAnterior").value =
-        box.status === "pronta" ? box.lacreVermelhoAtual || "" : box.lacreVermelhoAnterior || "";
+      document.getElementById("lacreVermelhoAnterior").value = removedSeals.red;
       document.getElementById("lacreVermelhoNovo").value =
-        box.status === "pronta" ? "" : box.lacreVermelhoAtual || "";
+        box.status === "pronta" ? "" : normalizeSeal(box.lacreVermelhoAtual);
 
-      document.getElementById("dataProcedimento").value = getTodayISO();
+      const procedureDateInput = document.getElementById("dataProcedimento");
+      procedureDateInput.value =
+        activeLaunch ? extractRecordDateISO(activeLaunch.timestamp) || getTodayISO() : getTodayISO();
+      procedureDateInput.readOnly = Boolean(activeLaunch);
+      procedureDateInput.title = activeLaunch ? "Data original do lançamento pendente" : "";
       document.getElementById("registroPaciente").value = box.status === "pronta" ? "" : (box.registroPaciente || "");
       document.getElementById("nomePaciente").value = box.status === "pronta" ? "" : (box.nomePaciente || "");
       document.getElementById("medicoCrm").value = box.status === "pronta" ? "" : (box.medicoCrm || "");
@@ -1758,8 +1861,8 @@
                 <li class="flex items-center justify-between gap-2 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs">
                   <div class="flex items-center gap-2 min-w-0">
                     ${badge}
-                    <span class="font-mono text-[11px] text-slate-500">${item.code}</span>
-                    <span class="font-bold text-slate-900 truncate">${item.name}</span>
+                    <span class="font-mono text-[11px] text-slate-500">${escapeHtmlText(item.code)}</span>
+                    <span class="font-bold text-slate-900 truncate">${escapeHtmlText(item.name)}</span>
                   </div>
                   <span class="shrink-0 font-extrabold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
                     ${qty} un.
@@ -1775,115 +1878,380 @@
     // =========================================================================
     // 7. SALVAR ATUALIZAÇÃO E SINCRONIZAR
     // =========================================================================
-    window.saveBoxRecord = function (event) {
-      event.preventDefault();
+    function validateBoxRecord(record) {
+      const fail = (message, fieldId) => ({ ok: false, message, fieldId });
 
+      if (!record.responsavelPlantao) {
+        return fail("Informe quem atualizou/repôs a caixa.", "responsavelPlantao");
+      }
+      if (!isValidISODate(record.dataProcedimento)) {
+        return fail("Informe uma data válida do procedimento.", "dataProcedimento");
+      }
+
+      for (const med of ALL_MEDS) {
+        const qty = Number(record.consumption[med.code] || 0);
+        if (!Number.isInteger(qty) || qty < 0 || qty > med.defaultQty) {
+          return fail(`Quantidade inválida para ${med.shortName}. O padrão da caixa é ${med.defaultQty}.`);
+        }
+      }
+      for (const code of Object.keys(record.consumption)) {
+        if (!ALL_MEDS.some((med) => med.code === code)) {
+          return fail("Há um item desconhecido no lançamento. Reabra a caixa e confira os itens.");
+        }
+      }
+
+      if (record.operationMode === "lacre" && record.box.status === "pendente" && record.existingEntry) {
+        return fail("Esta caixa tem um lançamento de consumo pendente. Finalize esse lançamento antes de registrar uma troca de lacre/conferência.");
+      }
+
+      if (record.operationMode === "consumo" && record.items.length > 0) {
+        const missing = [];
+        if (!record.nomePaciente) missing.push("nome do paciente");
+        if (!record.registroPaciente) missing.push("registro/prontuário");
+        if (!record.medicoCrm) missing.push("médico/CRM");
+        if (missing.length > 0) {
+          const fieldId = !record.nomePaciente ? "nomePaciente" : (!record.registroPaciente ? "registroPaciente" : "medicoCrm");
+          return fail(`Para registrar consumo, informe: ${missing.join(", ")}.`, fieldId);
+        }
+      }
+
+      if (record.operationMode === "consumo" && record.items.length === 0 && record.status === "pendente" && !record.existingEntry) {
+        return fail("Sem itens consumidos, a caixa não pode ficar pendente de reposição. Marque Pronta ou registre o consumo.");
+      }
+
+      if (record.operationMode === "lacre") {
+        if (!record.motivoTrocaLacre) {
+          return fail("Informe o motivo da troca de lacre/conferência.", "motivoTrocaLacre");
+        }
+        if (record.items.length > 0 && (!record.itemsReplacedConfirmed || record.status !== "pronta")) {
+          return fail("Na conferência, item retirado só pode fechar como Pronta depois de confirmar a reposição. Se foi consumo em procedimento, use o modo Consumo / Reposição.");
+        }
+      }
+
+      if (record.operationMode === "consumo" && record.items.length > 0 && record.status === "pronta" && !record.itemsReplacedConfirmed) {
+        return fail("Há consumo registrado sem reposição confirmada. Clique em 'Marcar Itens como Repostos' ou salve como 'Com Pendências'.");
+      }
+
+      const newYellow = record.lacreAmareloNovo;
+      const newRed = record.lacreVermelhoNovo;
+      const sealPattern = /^\d{1,20}$/;
+
+      if (record.status === "pronta" && (!newYellow || !newRed)) {
+        return fail(
+          "Para fechar a caixa como Pronta, informe os dois lacres novos: amarelo e vermelho.",
+          !newYellow ? "lacreAmareloNovo" : "lacreVermelhoNovo"
+        );
+      }
+      if (record.status === "pendente" && Boolean(newYellow) !== Boolean(newRed)) {
+        return fail(
+          "Enquanto estiver pendente, os lacres novos são opcionais, mas informe os dois ou deixe os dois em branco.",
+          !newYellow ? "lacreAmareloNovo" : "lacreVermelhoNovo"
+        );
+      }
+      if (newYellow && !sealPattern.test(newYellow)) {
+        return fail("O lacre amarelo novo deve conter somente números, sem quantidade fixa de dígitos.", "lacreAmareloNovo");
+      }
+      if (newRed && !sealPattern.test(newRed)) {
+        return fail("O lacre vermelho novo deve conter somente números, sem quantidade fixa de dígitos.", "lacreVermelhoNovo");
+      }
+      if (newYellow && newRed && newYellow === newRed) {
+        return fail("O lacre amarelo novo e o lacre vermelho novo não podem ser iguais.", "lacreVermelhoNovo");
+      }
+
+      const removedSeals = [record.lacreAmareloAnterior, record.lacreVermelhoAnterior].filter(Boolean);
+      if (newYellow && removedSeals.includes(newYellow)) {
+        return fail("O lacre amarelo novo não pode ser igual a um lacre removido desta caixa.", "lacreAmareloNovo");
+      }
+      if (newRed && removedSeals.includes(newRed)) {
+        return fail("O lacre vermelho novo não pode ser igual a um lacre removido desta caixa.", "lacreVermelhoNovo");
+      }
+
+      if (record.box.status === "pendente" && record.status === "pronta") {
+        const intermediateSeals = [normalizeSeal(record.box.lacreAmareloAtual), normalizeSeal(record.box.lacreVermelhoAtual)].filter(Boolean);
+        if ((newYellow && intermediateSeals.includes(newYellow)) || (newRed && intermediateSeals.includes(newRed))) {
+          return fail(
+            "Informe lacres novos depois da reposição. Os lacres que fecharam a caixa enquanto ela estava pendente precisam ser removidos e não podem ser reutilizados.",
+            intermediateSeals.includes(newYellow) ? "lacreAmareloNovo" : "lacreVermelhoNovo"
+          );
+        }
+      }
+
+      for (const [seal, label, fieldId] of [
+        [newYellow, "amarelo", "lacreAmareloNovo"],
+        [newRed, "vermelho", "lacreVermelhoNovo"]
+      ]) {
+        if (!seal) continue;
+        for (let i = 1; i <= 25; i++) {
+          if (i === record.boxNumber) continue;
+          const other = boxesState[i];
+          if (!other) continue;
+          if (normalizeSeal(other.lacreAmareloAtual) === seal || normalizeSeal(other.lacreVermelhoAtual) === seal) {
+            return fail(`O lacre ${label} ${seal} já está ativo na Caixa ${String(i).padStart(2, "0")}.`, fieldId);
+          }
+        }
+      }
+
+      return { ok: true };
+    }
+
+    function buildBoxRecordFromForm() {
       const boxNumber = Number(document.getElementById("formBoxNumber").value);
+      const box = boxesState[boxNumber];
       const status = document.querySelector('input[name="boxStatus"]:checked')?.value || "pronta";
-
-      const lacreAmareloAnterior = document.getElementById("lacreAmareloAnterior").value.trim();
-      const lacreAmareloNovo = document.getElementById("lacreAmareloNovo").value.trim();
-      const lacreVermelhoAnterior = document.getElementById("lacreVermelhoAnterior").value.trim();
-      const lacreVermelhoNovo = document.getElementById("lacreVermelhoNovo").value.trim();
-
-      if (!lacreAmareloNovo || !lacreVermelhoNovo) {
-        showToast("Informe o Novo Lacre Amarelo e o Novo Lacre Vermelho para salvar.", "warning");
-        if (!lacreAmareloNovo) document.getElementById("lacreAmareloNovo").focus();
-        else document.getElementById("lacreVermelhoNovo").focus();
-        return;
-      }
-
-      const hasConsumedItems = Object.values(currentFormConsumption).some((v) => Number(v) > 0);
-      if (currentOperationMode === "consumo" && hasConsumedItems && status === "pronta" && !itemsReplacedConfirmed) {
-        showToast("Há consumo registrado sem reposição confirmada. Clique em 'Marcar Itens como Repostos' ou salve como 'Com Pendências'.", "warning");
-        return;
-      }
-
-      const dataProcedimento = document.getElementById("dataProcedimento").value || getTodayISO();
-      const timestampWithTime = `${dataProcedimento} ${getNowTimeBR()}`;
-      const responsavelPlantao = document.getElementById("responsavelPlantao").value.trim();
-      if (responsavelPlantao) {
-        defaultStaff = responsavelPlantao;
-        localStorage.setItem("hc_eda_default_staff", defaultStaff);
-      }
+      const removedSeals = getRemovedSeals(box);
+      const existingEntry = currentOperationMode === "consumo" && box && box.status === "pendente"
+        ? findActiveLaunchEntry(boxNumber, box)
+        : null;
 
       let registroPaciente = "";
       let nomePaciente = "";
       let medicoCrm = "";
+      let motivoTrocaLacre = "";
+      let obsTrocaLacre = "";
 
       if (currentOperationMode === "lacre") {
-        const motivo = document.getElementById("motivoTrocaLacre").value;
-        const obs = document.getElementById("obsTrocaLacre").value.trim();
-        nomePaciente = motivo + (obs ? ` (${obs})` : "");
+        motivoTrocaLacre = document.getElementById("motivoTrocaLacre").value.trim();
+        obsTrocaLacre = document.getElementById("obsTrocaLacre").value.trim();
+        nomePaciente = motivoTrocaLacre + (obsTrocaLacre ? ` (${obsTrocaLacre})` : "");
       } else {
         registroPaciente = document.getElementById("registroPaciente").value.trim().toUpperCase();
         nomePaciente = document.getElementById("nomePaciente").value.trim().toUpperCase();
         medicoCrm = document.getElementById("medicoCrm").value.trim();
       }
 
-      const consumedItemsList = ALL_MEDS.filter((m) => Number(currentFormConsumption[m.code] || 0) > 0).map((m) => ({
-        code: m.code,
-        name: m.name,
-        qty: Number(currentFormConsumption[m.code]),
-        type: m.type
-      }));
+      const items = ALL_MEDS
+        .filter((med) => Number(currentFormConsumption[med.code] || 0) > 0)
+        .map((med) => ({
+          code: med.code,
+          name: med.name,
+          qty: Number(currentFormConsumption[med.code]),
+          type: med.type
+        }));
 
-      const boxPendingConsumption = (currentOperationMode === "lacre" || status === "pronta")
-        ? {}
-        : { ...currentFormConsumption };
-
-      const updatedBox = {
+      return {
+        idempotencyKey: `save-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
         boxNumber,
+        box,
+        existingEntry,
         status,
         operationMode: currentOperationMode,
-        lacreAmareloAnterior,
-        lacreAmareloAtual: lacreAmareloNovo || lacreAmareloAnterior,
-        lacreVermelhoAnterior,
-        lacreVermelhoAtual: lacreVermelhoNovo || lacreVermelhoAnterior,
-        lastUpdated: dataProcedimento,
+        dataProcedimento: document.getElementById("dataProcedimento").value || "",
+        responsavelPlantao: document.getElementById("responsavelPlantao").value.trim(),
         registroPaciente,
         nomePaciente,
         medicoCrm,
-        responsavelPlantao,
-        consumption: boxPendingConsumption,
-        isExample: false
+        motivoTrocaLacre,
+        obsTrocaLacre,
+        consumption: { ...currentFormConsumption },
+        items,
+        itemsReplacedConfirmed,
+        // Derivados do estado da caixa; valores digitados nesses campos são ignorados.
+        lacreAmareloAnterior: removedSeals.yellow,
+        lacreVermelhoAnterior: removedSeals.red,
+        lacreAmareloNovo: normalizeSeal(document.getElementById("lacreAmareloNovo").value),
+        lacreVermelhoNovo: normalizeSeal(document.getElementById("lacreVermelhoNovo").value)
       };
+    }
 
-      boxesState[boxNumber] = updatedBox;
+    function renderConfirmSaveSummary(record) {
+      const itemsHtml = record.items.length > 0
+        ? `<ul class="list-disc pl-5 space-y-1">${record.items.map((item) => `<li>${item.qty}x ${escapeHtmlText(item.name)}${item.type === "controlled" ? " <strong>(controlado)</strong>" : ""}</li>`).join("")}</ul>`
+        : "<p>Nenhum item marcado.</p>";
+      const patientHtml = record.operationMode === "lacre"
+        ? `<p><strong>Motivo:</strong> ${escapeHtmlText(record.nomePaciente || "Não informado")}</p>`
+        : `<p><strong>Paciente:</strong> ${escapeHtmlText(record.nomePaciente || "Não informado")}</p>
+           <p><strong>Registro:</strong> ${escapeHtmlText(record.registroPaciente || "Não informado")}</p>
+           <p><strong>Médico:</strong> ${escapeHtmlText(record.medicoCrm || "Não informado")}</p>`;
 
-      const historyEntry = {
-        id: `reg-${Date.now()}`,
-        timestamp: timestampWithTime,
-        boxNumber,
-        status,
-        operationMode: currentOperationMode,
-        lacreAmareloAnterior: lacreAmareloAnterior || "—",
-        lacreAmareloNovo: lacreAmareloNovo || (status === "pronta" ? (lacreAmareloAnterior || "Não informado") : "Pendente"),
-        lacreVermelhoAnterior: lacreVermelhoAnterior || "—",
-        lacreVermelhoNovo: lacreVermelhoNovo || (status === "pronta" ? (lacreVermelhoAnterior || "Não informado") : "Pendente"),
-        registroPaciente,
-        nomePaciente,
-        medicoCrm,
-        responsavelPlantao,
-        items: consumedItemsList
-      };
+      document.getElementById("confirmSaveSummary").innerHTML = `
+        <p><strong>Caixa:</strong> ${String(record.boxNumber).padStart(2, "0")}</p>
+        <p><strong>Tipo:</strong> ${record.operationMode === "lacre" ? "Troca de lacre / conferência" : "Consumo / reposição pelo lançamento"}</p>
+        <p><strong>Status final:</strong> ${record.status === "pronta" ? "Pronta" : "Com Pendências"}</p>
+        <p><strong>Data do procedimento:</strong> ${escapeHtmlText(formatDateBR(record.dataProcedimento))}</p>
+        <p><strong>Responsável:</strong> ${escapeHtmlText(record.responsavelPlantao)}</p>
+        ${patientHtml}
+        <div><strong>Itens:</strong>${itemsHtml}</div>
+        <p><strong>Lacres removidos:</strong> amarelo ${escapeHtmlText(record.lacreAmareloAnterior || "—")} · vermelho ${escapeHtmlText(record.lacreVermelhoAnterior || "—")}</p>
+        <p><strong>Lacres novos:</strong> amarelo ${escapeHtmlText(record.lacreAmareloNovo || "não informado (pendente)")} · vermelho ${escapeHtmlText(record.lacreVermelhoNovo || "não informado (pendente)")}</p>
+      `;
+    }
 
-      historyRecords.unshift(historyEntry);
-      if (historyRecords.length > 300) historyRecords.pop();
-
-      persistLocal();
-      updatePendingSyncUI();
-      renderAll();
-      closeBoxModal();
-
-      pushToCloud(historyEntry).then((sent) => {
-        if (sent === false) {
-          showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva localmente como Pendente de envio.`, "warning");
-        } else {
-          showToast(`Caixa ${String(boxNumber).padStart(2, "0")} salva e sincronizada!`, "success");
-        }
-      });
+    window.closeConfirmSaveModal = function () {
+      if (isSavingBoxRecord) return;
+      pendingSaveRecord = null;
+      document.getElementById("confirmSaveModal").classList.add("hidden");
     };
+
+    window.saveBoxRecord = function (event) {
+      event.preventDefault();
+      if (isSavingBoxRecord || pendingSaveRecord) return;
+
+      const record = buildBoxRecordFromForm();
+      const validation = validateBoxRecord(record);
+      if (!validation.ok) {
+        showToast(validation.message, "warning");
+        if (validation.fieldId) document.getElementById(validation.fieldId)?.focus();
+        return;
+      }
+
+      pendingSaveRecord = record;
+      renderConfirmSaveSummary(record);
+      document.getElementById("confirmSaveModal").classList.remove("hidden");
+      document.getElementById("confirmSaveBtn")?.focus();
+    };
+
+    window.confirmSaveBoxRecord = function () {
+      if (isSavingBoxRecord || !pendingSaveRecord) return;
+      const record = pendingSaveRecord;
+      pendingSaveRecord = null;
+      commitBoxRecord(record);
+    };
+
+    function commitBoxRecord(record) {
+      if (isSavingBoxRecord) return;
+      isSavingBoxRecord = true;
+      const saveBtn = document.getElementById("saveBoxBtn");
+      const confirmBtn = document.getElementById("confirmSaveBtn");
+      if (saveBtn) saveBtn.disabled = true;
+      if (confirmBtn) confirmBtn.disabled = true;
+
+      try {
+        const now = new Date();
+        const nowISO = now.toISOString();
+        const timestampWithTime = `${record.dataProcedimento} ${getNowTimeBR()}`;
+        const isRestocked = record.status === "pronta" && record.items.length > 0 && record.itemsReplacedConfirmed;
+
+        if (record.responsavelPlantao) {
+          defaultStaff = record.responsavelPlantao;
+          localStorage.setItem("hc_eda_default_staff", defaultStaff);
+        }
+
+        let historyEntry;
+        if (record.existingEntry) {
+          historyEntry = record.existingEntry;
+          const previousNewYellow = historyEntry.lacreAmareloNovo || "";
+          const previousNewRed = historyEntry.lacreVermelhoNovo || "";
+
+          historyEntry.status = record.status;
+          historyEntry.operationMode = "consumo";
+          historyEntry.lacreAmareloAnterior = record.lacreAmareloAnterior || "—";
+          historyEntry.lacreAmareloNovo = record.lacreAmareloNovo || "Pendente";
+          historyEntry.lacreVermelhoAnterior = record.lacreVermelhoAnterior || "—";
+          historyEntry.lacreVermelhoNovo = record.lacreVermelhoNovo || "Pendente";
+          historyEntry.registroPaciente = record.registroPaciente;
+          historyEntry.nomePaciente = record.nomePaciente;
+          historyEntry.medicoCrm = record.medicoCrm;
+          historyEntry.items = record.items;
+          historyEntry.itemsConsumed = record.items;
+          historyEntry.itemsRestocked = isRestocked ? record.items : [];
+          historyEntry.lastUpdatedBy = record.responsavelPlantao;
+          historyEntry.updatedAt = nowISO;
+          historyEntry.lastUpdateKey = record.idempotencyKey;
+          if (isRestocked) {
+            historyEntry.restockedAt = nowISO;
+            historyEntry.restockedBy = record.responsavelPlantao;
+          } else {
+            historyEntry.restockedAt = "";
+            historyEntry.restockedBy = "";
+          }
+          historyEntry.sealTransitions = Array.isArray(historyEntry.sealTransitions) ? historyEntry.sealTransitions : [];
+          historyEntry.sealTransitions.push({
+            at: nowISO,
+            by: record.responsavelPlantao,
+            removedYellow: normalizeSeal(record.box.lacreAmareloAtual) || record.lacreAmareloAnterior,
+            removedRed: normalizeSeal(record.box.lacreVermelhoAtual) || record.lacreVermelhoAnterior,
+            appliedYellow: record.lacreAmareloNovo,
+            appliedRed: record.lacreVermelhoNovo,
+            previousAppliedYellow: previousNewYellow,
+            previousAppliedRed: previousNewRed,
+            status: record.status
+          });
+
+          historyRecords = historyRecords.filter((rec) => rec !== historyEntry);
+          historyRecords.unshift(historyEntry);
+        } else {
+          const entryId = `reg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          historyEntry = {
+            id: entryId,
+            eventId: entryId,
+            idempotencyKey: record.idempotencyKey,
+            timestamp: timestampWithTime,
+            createdAt: nowISO,
+            updatedAt: nowISO,
+            boxNumber: record.boxNumber,
+            status: record.status,
+            operationMode: record.operationMode,
+            lacreAmareloAnterior: record.lacreAmareloAnterior || "—",
+            lacreAmareloNovo: record.lacreAmareloNovo || "Pendente",
+            lacreVermelhoAnterior: record.lacreVermelhoAnterior || "—",
+            lacreVermelhoNovo: record.lacreVermelhoNovo || "Pendente",
+            registroPaciente: record.registroPaciente,
+            nomePaciente: record.nomePaciente,
+            medicoCrm: record.medicoCrm,
+            responsavelPlantao: record.responsavelPlantao,
+            lastUpdatedBy: record.responsavelPlantao,
+            items: record.items,
+            itemsConsumed: record.items,
+            itemsRestocked: isRestocked ? record.items : [],
+            restockedAt: isRestocked ? nowISO : "",
+            restockedBy: isRestocked ? record.responsavelPlantao : "",
+            sealTransitions: [{
+              at: nowISO,
+              by: record.responsavelPlantao,
+              removedYellow: record.lacreAmareloAnterior,
+              removedRed: record.lacreVermelhoAnterior,
+              appliedYellow: record.lacreAmareloNovo,
+              appliedRed: record.lacreVermelhoNovo,
+              status: record.status
+            }]
+          };
+          historyRecords.unshift(historyEntry);
+          if (historyRecords.length > 300) historyRecords.pop();
+        }
+
+        const boxPendingConsumption = record.operationMode === "consumo" && record.status === "pendente"
+          ? { ...record.consumption }
+          : {};
+
+        boxesState[record.boxNumber] = {
+          boxNumber: record.boxNumber,
+          status: record.status,
+          operationMode: record.operationMode,
+          lacreAmareloAnterior: record.lacreAmareloAnterior,
+          lacreAmareloAtual: record.lacreAmareloNovo,
+          lacreVermelhoAnterior: record.lacreVermelhoAnterior,
+          lacreVermelhoAtual: record.lacreVermelhoNovo,
+          lastUpdated: record.existingEntry ? extractRecordDateISO(historyEntry.timestamp) || record.dataProcedimento : record.dataProcedimento,
+          lastMovementAt: nowISO,
+          registroPaciente: record.registroPaciente,
+          nomePaciente: record.nomePaciente,
+          medicoCrm: record.medicoCrm,
+          responsavelPlantao: record.responsavelPlantao,
+          consumption: boxPendingConsumption,
+          activeLaunchId: record.operationMode === "consumo" && record.status === "pendente" ? historyEntry.id : "",
+          isExample: false
+        };
+
+        persistLocal();
+        updatePendingSyncUI();
+        renderAll();
+        document.getElementById("confirmSaveModal").classList.add("hidden");
+        closeBoxModal();
+
+        pushToCloud(historyEntry).then((sent) => {
+          if (sent === false) {
+            showToast(`Caixa ${String(record.boxNumber).padStart(2, "0")} salva localmente como Pendente de envio.`, "warning");
+          } else {
+            showToast(`Caixa ${String(record.boxNumber).padStart(2, "0")} salva e sincronizada!`, "success");
+          }
+        });
+      } finally {
+        isSavingBoxRecord = false;
+        if (saveBtn) saveBtn.disabled = false;
+        if (confirmBtn) confirmBtn.disabled = false;
+      }
+    }
+
 
     // =========================================================================
     // 8. CONFIGURAÇÃO DO LINK APPS SCRIPT
@@ -1981,6 +2349,10 @@
         const c = selectedBoxesForPrint.size;
         selBadge.textContent = `${c} ${c === 1 ? "caixa" : "caixas"}`;
       }
+      const allBadge = document.getElementById("printAllCountBadge");
+      if (allBadge) {
+        allBadge.textContent = "25 caixas";
+      }
       document.getElementById("printModal").classList.remove("hidden");
     };
 
@@ -1993,7 +2365,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function buildSingleSlipMarkup(num, isBlankMode, box) {
@@ -2001,9 +2374,10 @@
       const safeRed = escapeHtmlText(box && box.lacreVermelhoAtual ? box.lacreVermelhoAtual : "");
 
       const patientHtml = `
-        <div style="font-weight: 900; font-size: ${isBlankMode ? "8.5px" : "11px"}; letter-spacing: 0.4px; color: #0f172a; text-transform: uppercase;">
+        <div style="font-weight: 900; font-size: ${isBlankMode ? "8px" : "10px"}; letter-spacing: 0.35px; color: #0f172a; text-transform: uppercase; width: 100%; border-bottom: 1px dotted #94a3b8; padding-bottom: 2px;">
           COLE A ETIQUETA DO PACIENTE AQUI
         </div>
+        <div style="flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: ${isBlankMode ? "35mm" : "36mm"};"></div>
       `;
 
       const dateText = (num > 0 && box && box.lastUpdated && !isBlankMode)
@@ -2109,17 +2483,15 @@
       const pages = [];
       for (let i = 0; i < boxesList.length; i += 2) {
         const leftBox = boxesList[i];
-        const rightBox = boxesList[i + 1] || null;
+        const rightBox = boxesList[i + 1] || leftBox;
 
         const leftHtml = buildSingleSlipMarkup(leftBox.boxNumber || 0, true, leftBox);
-        const rightHtml = rightBox
-          ? buildSingleSlipMarkup(rightBox.boxNumber || 0, true, rightBox)
-          : `<div class="hc-slip"></div>`;
+        const rightHtml = buildSingleSlipMarkup(rightBox.boxNumber || 0, true, rightBox);
 
         pages.push(`
           <div class="hc-sheet-page">
             ${leftHtml}
-            <div class="hc-cut-col"><span>✂ CORTE AQUI (2 FICHAS)</span></div>
+            <div class="hc-cut-col"><span>✂ CORTE AQUI (MEIO A MEIO)</span></div>
             ${rightHtml}
           </div>
         `);
@@ -2131,7 +2503,7 @@
       const pageSize = isLandscapeTwoUp ? "A4 landscape" : "A4 portrait";
       const pageMargin = isLandscapeTwoUp ? "4mm" : "5mm";
       return `
-        @page { size: ${pageSize}; margin: ${pageMargin}; }
+        @page { size: ${isLandscapeTwoUp ? "landscape" : "portrait"}; margin: ${pageMargin}; }
         * { box-sizing: border-box; }
         body {
           margin: 0;
@@ -2179,26 +2551,29 @@
         .hc-title div { font-size: ${isLandscapeTwoUp ? "8px" : "10.5px"}; font-weight: 700; }
         .hc-top-grid {
           display: grid;
-          grid-template-columns: ${isLandscapeTwoUp ? "1.55fr 1fr" : "1.45fr 1fr"};
-          gap: ${isLandscapeTwoUp ? "5px" : "10px"};
-          margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"};
+          grid-template-columns: ${isLandscapeTwoUp ? "102mm minmax(28mm, 1fr)" : "104mm 1fr"};
+          gap: ${isLandscapeTwoUp ? "4mm" : "6mm"};
+          margin-bottom: ${isLandscapeTwoUp ? "4px" : "8px"};
           align-items: stretch;
         }
         .hc-patient-box {
           border: 1.5px dashed #334155;
           border-radius: 4px;
-          padding: ${isLandscapeTwoUp ? "6px" : "10px"};
-          font-size: ${isLandscapeTwoUp ? "8px" : "10px"};
+          padding: ${isLandscapeTwoUp ? "3px 5px" : "6px 10px"};
+          font-size: ${isLandscapeTwoUp ? "7.5px" : "10px"};
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: center;
+          justify-content: space-between;
           text-align: center;
-          min-height: ${isLandscapeTwoUp ? "54px" : "70px"};
+          width: ${isLandscapeTwoUp ? "102mm" : "104mm"};
+          min-width: ${isLandscapeTwoUp ? "102mm" : "104mm"};
+          height: ${isLandscapeTwoUp ? "43mm" : "44mm"};
+          min-height: ${isLandscapeTwoUp ? "43mm" : "44mm"};
         }
-        .hc-seals-col { display: flex; flex-direction: column; justify-content: space-between; }
-        .hc-date-line { text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; margin-bottom: ${isLandscapeTwoUp ? "2px" : "4px"}; color: #0f172a; }
-        .hc-date-line span { display: block; font-size: ${isLandscapeTwoUp ? "9.5px" : "12.5px"}; margin-top: ${isLandscapeTwoUp ? "1px" : "2px"}; letter-spacing: ${isLandscapeTwoUp ? "0.5px" : "1px"}; }
+        .hc-seals-col { display: flex; flex-direction: column; justify-content: flex-start; gap: ${isLandscapeTwoUp ? "3mm" : "3.5mm"}; padding-top: 1mm; }
+        .hc-date-line { text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9px"}; font-weight: 700; margin-bottom: 0; color: #0f172a; border: 1px solid #1e293b; border-radius: 3px; padding: ${isLandscapeTwoUp ? "2.5px 4px" : "3.5px 6px"}; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .hc-date-line span { display: block; font-size: ${isLandscapeTwoUp ? "9px" : "11.5px"}; margin-top: ${isLandscapeTwoUp ? "1.5px" : "2px"}; letter-spacing: ${isLandscapeTwoUp ? "0.5px" : "1px"}; }
         .hc-seal-tbl { width: 100%; border-collapse: collapse; }
         .hc-seal-tbl td { border: 1px solid #1e293b; padding: ${isLandscapeTwoUp ? "3px 4px" : "4.5px 6px"}; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; }
         .hc-seal-tbl td.lbl { background: #f1f5f9; width: ${isLandscapeTwoUp ? "44%" : "42%"}; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; line-height: 1.1; }
@@ -2236,28 +2611,29 @@
           font-size: ${isLandscapeTwoUp ? "7px" : "9px"};
           font-weight: 900;
         }
-        .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: ${isLandscapeTwoUp ? "5px" : "8px"}; font-size: ${isLandscapeTwoUp ? "7.3px" : "9.5px"}; }
+        .hc-med-tbl { width: 100%; border-collapse: collapse; margin-bottom: ${isLandscapeTwoUp ? "4px" : "8px"}; font-size: ${isLandscapeTwoUp ? "7px" : "9.5px"}; }
         .hc-med-tbl th {
           background: #e2e8f0;
           color: #0f172a;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
           border: 1px solid #1e293b;
-          padding: ${isLandscapeTwoUp ? "2.5px 3px" : "3.5px 6px"};
-          font-size: ${isLandscapeTwoUp ? "7px" : "9px"};
+          padding: ${isLandscapeTwoUp ? "2px 2.5px" : "3.5px 6px"};
+          font-size: ${isLandscapeTwoUp ? "6.8px" : "9px"};
           font-weight: 800;
           text-transform: uppercase;
         }
-        .hc-med-tbl td { border: 1px solid #1e293b; padding: ${isLandscapeTwoUp ? "2px 3px" : "2.5px 6px"}; vertical-align: middle; height: ${isLandscapeTwoUp ? "18px" : "22px"}; }
-        .hc-barcode-svg { display: block; margin: 0 auto; width: ${isLandscapeTwoUp ? "52px" : "74px"}; height: ${isLandscapeTwoUp ? "12px" : "15px"}; }
-        .hc-sign { margin-top: ${isLandscapeTwoUp ? "14mm" : "22px"}; text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; color: #0f172a; }
+        .hc-med-tbl td { border: 1px solid #1e293b; padding: ${isLandscapeTwoUp ? "1.5px 2.5px" : "2.5px 6px"}; vertical-align: middle; height: ${isLandscapeTwoUp ? "15.5px" : "22px"}; }
+        .hc-barcode-svg { display: block; margin: 0 auto; width: ${isLandscapeTwoUp ? "48px" : "74px"}; height: ${isLandscapeTwoUp ? "10.5px" : "15px"}; }
+        .hc-sign { margin-top: ${isLandscapeTwoUp ? "6mm" : "22px"}; text-align: center; font-size: ${isLandscapeTwoUp ? "7.5px" : "9.5px"}; font-weight: 700; color: #0f172a; }
         .hc-sign-line { width: ${isLandscapeTwoUp ? "200px" : "270px"}; border-top: 1px solid #1e293b; margin: 0 auto ${isLandscapeTwoUp ? "2px" : "3px"} auto; padding-top: ${isLandscapeTwoUp ? "3px" : "4px"}; }
         ${isLandscapeTwoUp ? `
           .hc-sheet-page {
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 6mm;
-            height: 198mm;
+            grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+            gap: 5mm;
+            width: 100%;
+            min-height: 196mm;
             padding: 3mm 4mm;
             align-items: stretch;
             page-break-after: always;
@@ -2494,6 +2870,8 @@
           .sort((a, b) => a - b)
           .map((num) => boxesState[num])
           .filter(Boolean);
+      } else if (mode === "all") {
+        targetBoxes = Array.from({ length: 25 }, (_, i) => boxesState[i + 1]).filter(Boolean);
       }
 
       closePrintModal();
@@ -2515,7 +2893,6 @@
     // =========================================================================
     // 10. HISTÓRICO DETALHADO, CSV E BACKUP
     // =========================================================================
-    const CREATOR_EMAIL = "um.jovem.padawan@gmail.com";
     let creatorUnlocked = false;
 
     function getCurrentMonthBoundsISO() {
@@ -2701,7 +3078,7 @@
           : "";
 
         let itemsHtml = "";
-        if (rec.operationMode === "lacre") {
+        if (rec.operationMode === "lacre" && (!rec.items || rec.items.length === 0)) {
           itemsHtml = `<span class="text-xs text-indigo-800 font-semibold">Caixa aberta sem consumo de medicação (apenas lacres atualizados).</span>`;
         } else if (rec.items && rec.items.length > 0) {
           const itemStatusNote = isPronta
@@ -2711,7 +3088,7 @@
           itemsHtml = `
             <div class="space-y-2">
               <div class="flex items-center justify-between flex-wrap gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Medicamentos Utilizados no Procedimento:</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${rec.operationMode === "lacre" ? "Itens Retirados na Conferência:" : "Medicamentos Utilizados no Procedimento:"}</span>
                 ${itemStatusNote}
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -2720,11 +3097,12 @@
                     ? "bg-rose-100 text-rose-950 border-rose-300"
                     : "bg-sky-100 text-sky-950 border-sky-300";
                   return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${cls}">
-                    <span class="px-1.5 py-0.2 rounded bg-white/80 font-extrabold">${item.qty}x</span>
-                    <span>${item.name}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-white/80 font-extrabold">${escapeHtmlText(item.qty)}x</span>
+                    <span>${escapeHtmlText(item.name)}</span>
                   </span>`;
                 }).join("")}
               </div>
+              ${rec.restockedAt ? `<p class="text-[11px] font-semibold text-emerald-800">Reposto por ${escapeHtmlText(rec.restockedBy || "Não informado")} em ${escapeHtmlText(formatDateBR(String(rec.restockedAt).replace("T", " ").slice(0, 16)))}.</p>` : ""}
             </div>
           `;
         } else {
@@ -2743,12 +3121,12 @@
                 ${modeTag}
                 ${syncPendingTag}
                 <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-                  📅 ${formatDateBR(rec.timestamp)}
+                  📅 ${escapeHtmlText(formatDateBR(rec.timestamp))}
                 </span>
               </div>
               <div class="inline-flex items-center gap-1.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-950 px-3 py-1 rounded-lg">
                 <span>👤 Atualizado por:</span>
-                <strong class="font-extrabold">${rec.responsavelPlantao || "Não informado"}</strong>
+                <strong class="font-extrabold">${escapeHtmlText(rec.responsavelPlantao || "Não informado")}</strong>
               </div>
             </div>
 
@@ -2758,13 +3136,13 @@
                 <div class="space-y-1">
                   <p class="text-xs sm:text-sm text-slate-900">
                     <strong class="font-extrabold text-slate-950">${rec.operationMode === "lacre" ? "Motivo:" : "Paciente:"}</strong>
-                    <span class="font-bold text-slate-900 ml-1">${rec.nomePaciente || "Não informado"}</span>
+                    <span class="font-bold text-slate-900 ml-1">${escapeHtmlText(rec.nomePaciente || "Não informado")}</span>
                   </p>
                   ${
                     rec.operationMode !== "lacre"
                       ? `<p class="text-xs text-slate-800">
                           <strong class="font-extrabold text-slate-950">Registro:</strong>
-                          <span class="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded ml-1">${rec.registroPaciente || "Não informado"}</span>
+                          <span class="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded ml-1">${escapeHtmlText(rec.registroPaciente || "Não informado")}</span>
                         </p>`
                       : ""
                   }
@@ -2773,7 +3151,7 @@
                   rec.operationMode !== "lacre"
                     ? `<div class="pt-1.5 border-t border-slate-200/80 text-xs text-slate-700">
                         <strong class="font-extrabold text-slate-950">Médico:</strong>
-                        <span class="font-medium text-slate-800 ml-1">${rec.medicoCrm || "Não informado"}</span>
+                        <span class="font-medium text-slate-800 ml-1">${escapeHtmlText(rec.medicoCrm || "Não informado")}</span>
                       </div>`
                     : ""
                 }
@@ -2783,11 +3161,11 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wide text-amber-950 border-b border-amber-200/80 pb-0.5">Lacre Amarelo</span>
                 <p class="text-xs text-amber-950">
                   <strong class="font-bold">Lacre removido:</strong>
-                  <span class="font-mono font-extrabold">${rec.lacreAmareloAnterior || "—"}</span>
+                  <span class="font-mono font-extrabold">${escapeHtmlText(rec.lacreAmareloAnterior || "—")}</span>
                 </p>
                 <p class="text-xs text-amber-950">
                   <strong class="font-bold">Lacre novo:</strong>
-                  <span class="font-mono font-extrabold">${rec.lacreAmareloNovo || "—"}</span>
+                  <span class="font-mono font-extrabold">${escapeHtmlText(rec.lacreAmareloNovo || "—")}</span>
                 </p>
               </div>
 
@@ -2795,11 +3173,11 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wide text-rose-950 border-b border-rose-200/80 pb-0.5">Lacre Vermelho</span>
                 <p class="text-xs text-rose-950">
                   <strong class="font-bold">Lacre removido:</strong>
-                  <span class="font-mono font-extrabold">${rec.lacreVermelhoAnterior || "—"}</span>
+                  <span class="font-mono font-extrabold">${escapeHtmlText(rec.lacreVermelhoAnterior || "—")}</span>
                 </p>
                 <p class="text-xs text-rose-950">
                   <strong class="font-bold">Lacre novo:</strong>
-                  <span class="font-mono font-extrabold">${rec.lacreVermelhoNovo || "—"}</span>
+                  <span class="font-mono font-extrabold">${escapeHtmlText(rec.lacreVermelhoNovo || "—")}</span>
                 </p>
               </div>
             </div>
@@ -2819,13 +3197,15 @@
         "Lacre_Amarelo_Anterior", "Lacre_Amarelo_Novo",
         "Lacre_Vermelho_Anterior", "Lacre_Vermelho_Novo",
         "Registro_Paciente", "Paciente_Motivo", "Medico",
-        "Quem_Atualizou", "Itens_Utilizados"
+        "Quem_Atualizou", "Itens_Utilizados", "Evento_ID",
+        "Reposto_Em", "Reposto_Por", "Itens_Repostos"
       ];
 
       const rows = historyRecords.map((rec) => {
-        const itemsSummary = rec.operationMode === "lacre"
+        const itemsSummary = rec.operationMode === "lacre" && (!rec.items || rec.items.length === 0)
           ? "Apenas troca de lacre"
           : ((rec.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ") || "Nenhum consumo");
+        const restockedSummary = (rec.itemsRestocked || []).map((i) => `${i.qty}x ${i.name}`).join(" | ");
 
         return [
           formatDateBR(rec.timestamp),
@@ -2840,7 +3220,11 @@
           rec.nomePaciente || "",
           rec.medicoCrm || "",
           rec.responsavelPlantao || "",
-          itemsSummary
+          itemsSummary,
+          rec.eventId || rec.id || "",
+          rec.restockedAt || "",
+          rec.restockedBy || "",
+          restockedSummary
         ].map((val) => `"${String(val).replace(/"/g, '""')}"`).join(";");
       });
 
