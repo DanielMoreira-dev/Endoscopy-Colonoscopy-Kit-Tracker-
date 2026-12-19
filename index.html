@@ -502,12 +502,12 @@
         <div class="pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end text-xs">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Data Inicial</label>
-            <input id="historyDateFrom" type="date" onchange="renderHistoryList()"
+            <input id="historyDateFrom" type="date" oninput="renderHistoryList()" onchange="renderHistoryList()" aria-describedby="historyFilterAlert"
               class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Data Final</label>
-            <input id="historyDateTo" type="date" onchange="renderHistoryList()"
+            <input id="historyDateTo" type="date" oninput="renderHistoryList()" onchange="renderHistoryList()" aria-describedby="historyFilterAlert"
               class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
@@ -523,9 +523,13 @@
           </div>
           <div class="flex gap-2">
             <select id="historyBoxSelect" onchange="renderHistoryList()"
-              class="flex-1 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="todas">Todas as caixas</option>
             </select>
+            <button type="button" onclick="applyHistoryFilters()"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition shrink-0">
+              Filtrar
+            </button>
             <button type="button" onclick="clearHistoryFilters()"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 transition shrink-0">
               Limpar
@@ -533,6 +537,8 @@
           </div>
         </div>
       </div>
+
+      <div id="historyFilterAlert" role="alert" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></div>
 
       <!-- Lista de Movimentações -->
       <div id="historyList" class="space-y-3"></div>
@@ -3322,11 +3328,72 @@
       showToast("Modo Criador liberado.", "success");
     };
 
+    function isRealCalendarDateISO(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+      if (!match) return false;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }
+
+    function setHistoryDateFieldInvalid(input, invalid) {
+      if (!input) return;
+      input.setAttribute("aria-invalid", invalid ? "true" : "false");
+      input.style.borderColor = invalid ? "#dc2626" : "";
+      input.style.backgroundColor = invalid ? "#fef2f2" : "";
+      input.style.boxShadow = invalid ? "0 0 0 2px rgba(220, 38, 38, 0.25)" : "";
+    }
+
+    function validateHistoryDateFilters(fromInput, toInput) {
+      const errors = [];
+      const fromInvalid = Boolean(fromInput?.validity?.badInput) || Boolean(fromInput?.value && !isRealCalendarDateISO(fromInput.value));
+      const toInvalid = Boolean(toInput?.validity?.badInput) || Boolean(toInput?.value && !isRealCalendarDateISO(toInput.value));
+
+      if (fromInvalid) {
+        errors.push("Confira a data inicial: ela está inválida ou incompleta. Por exemplo, 31/11 não existe porque novembro tem 30 dias.");
+      }
+      if (toInvalid) {
+        errors.push("Confira a data final: ela está inválida ou incompleta. Por exemplo, 31/11 não existe porque novembro tem 30 dias.");
+      }
+      if (!fromInvalid && !toInvalid && fromInput?.value && toInput?.value && fromInput.value > toInput.value) {
+        errors.push("A data inicial está depois da data final. Confira o período e tente novamente.");
+      }
+
+      const inverted = !fromInvalid && !toInvalid && Boolean(fromInput?.value && toInput?.value && fromInput.value > toInput.value);
+      setHistoryDateFieldInvalid(fromInput, fromInvalid || inverted);
+      setHistoryDateFieldInvalid(toInput, toInvalid || inverted);
+
+      const alert = document.getElementById("historyFilterAlert");
+      if (alert) {
+        alert.textContent = errors.join(" ");
+        alert.classList.toggle("hidden", errors.length === 0);
+      }
+      return { valid: errors.length === 0, message: errors.join(" "), fromInvalid, toInvalid, inverted };
+    }
+
+    window.applyHistoryFilters = function () {
+      const result = renderHistoryList();
+      if (!result.valid) {
+        showToast(result.message, "warning");
+        const invalidInput = document.querySelector('#historyDateFrom[aria-invalid="true"], #historyDateTo[aria-invalid="true"]');
+        invalidInput?.focus();
+        return;
+      }
+      showToast(`Filtro aplicado: ${result.filteredLength} registro(s) encontrado(s).`, "success");
+      document.getElementById("historyList")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     window.clearHistoryFilters = function () {
       const bounds = getCurrentMonthBoundsISO();
       document.getElementById("historySearchInput").value = "";
-      document.getElementById("historyDateFrom").value = bounds.start;
-      document.getElementById("historyDateTo").value = bounds.end;
+      const dateFromInput = document.getElementById("historyDateFrom");
+      const dateToInput = document.getElementById("historyDateTo");
+      dateFromInput.value = "";
+      dateToInput.value = "";
+      dateFromInput.value = bounds.start;
+      dateToInput.value = bounds.end;
       document.getElementById("historyTypeSelect").value = "todos";
       document.getElementById("historyBoxSelect").value = "todas";
       renderHistoryList();
@@ -3350,14 +3417,31 @@
     window.renderHistoryList = function () {
       const container = document.getElementById("historyList");
       const query = (document.getElementById("historySearchInput").value || "").trim().toLowerCase();
-      const dateFrom = document.getElementById("historyDateFrom")?.value || "";
-      const dateTo = document.getElementById("historyDateTo")?.value || "";
+      const dateFromInput = document.getElementById("historyDateFrom");
+      const dateToInput = document.getElementById("historyDateTo");
+      const dateFrom = dateFromInput?.value || "";
+      const dateTo = dateToInput?.value || "";
       const filterSel = document.getElementById("historyTypeSelect")?.value || "todos";
       const boxSel = document.getElementById("historyBoxSelect")?.value || "todas";
-      const filterSignature = JSON.stringify([query, dateFrom, dateTo, filterSel, boxSel]);
+      const dateValidation = validateHistoryDateFilters(dateFromInput, dateToInput);
+      const filterSignature = JSON.stringify([
+        query, dateFrom, dateTo, filterSel, boxSel,
+        Boolean(dateFromInput?.validity?.badInput), Boolean(dateToInput?.validity?.badInput)
+      ]);
       if (filterSignature !== historyFilterSignature) {
         historyFilterSignature = filterSignature;
         historyVisibleLimit = 100;
+      }
+
+      if (!dateValidation.valid) {
+        container.innerHTML = `
+          <div class="bg-amber-50 rounded-xl p-6 text-center border border-amber-300 text-amber-950 text-sm space-y-1.5">
+            <p class="font-extrabold">Período não aplicado</p>
+            <p>${escapeHtmlText(dateValidation.message)}</p>
+            <p class="text-xs">Corrija a data para ver os registros do período escolhido.</p>
+          </div>
+        `;
+        return { valid: false, message: dateValidation.message, filteredLength: 0 };
       }
 
       const filtered = historyRecords.filter((rec) => {
@@ -3390,10 +3474,10 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
-            Nenhuma movimentação registrada ainda.
+            Nenhuma movimentação encontrada com os filtros selecionados.
           </div>
         `;
-        return;
+        return { valid: true, message: "", filteredLength: 0 };
       }
 
       const visibleRecords = filtered.slice(0, historyVisibleLimit);
@@ -3529,6 +3613,7 @@
           ${filtered.length > visibleRecords.length ? `<button type="button" onclick="showMoreHistoryRecords()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">Mostrar mais 100</button>` : ""}
         </div>
       `;
+      return { valid: true, message: "", filteredLength: filtered.length };
     };
 
     window.exportCSV = function () {
