@@ -576,7 +576,7 @@
         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">1. Controle de Lacres da Caixa</h4>
-            <span class="text-xs text-slate-500">Lacres removidos são automáticos e travados. Lacres novos são obrigatórios para fechar como Pronta e opcionais enquanto a caixa estiver pendente.</span>
+            <span class="text-xs text-slate-500">Lacres removidos são automáticos e travados. Enquanto a caixa estiver pendente, os lacres novos podem ficar guardados dentro dela e ser usados no fechamento após a reposição.</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -1966,16 +1966,6 @@
         return fail("O lacre vermelho novo não pode ser igual a um lacre removido desta caixa.", "lacreVermelhoNovo");
       }
 
-      if (record.box.status === "pendente" && record.status === "pronta") {
-        const intermediateSeals = [normalizeSeal(record.box.lacreAmareloAtual), normalizeSeal(record.box.lacreVermelhoAtual)].filter(Boolean);
-        if ((newYellow && intermediateSeals.includes(newYellow)) || (newRed && intermediateSeals.includes(newRed))) {
-          return fail(
-            "Informe lacres novos depois da reposição. Os lacres que fecharam a caixa enquanto ela estava pendente precisam ser removidos e não podem ser reutilizados.",
-            intermediateSeals.includes(newYellow) ? "lacreAmareloNovo" : "lacreVermelhoNovo"
-          );
-        }
-      }
-
       for (const [seal, label, fieldId] of [
         [newYellow, "amarelo", "lacreAmareloNovo"],
         [newRed, "vermelho", "lacreVermelhoNovo"]
@@ -2158,8 +2148,12 @@
           historyEntry.sealTransitions.push({
             at: nowISO,
             by: record.responsavelPlantao,
-            removedYellow: normalizeSeal(record.box.lacreAmareloAtual) || record.lacreAmareloAnterior,
-            removedRed: normalizeSeal(record.box.lacreVermelhoAtual) || record.lacreVermelhoAnterior,
+            removedYellow: normalizeSeal(record.box.lacreAmareloAtual) && normalizeSeal(record.box.lacreAmareloAtual) !== record.lacreAmareloNovo
+              ? normalizeSeal(record.box.lacreAmareloAtual)
+              : record.lacreAmareloAnterior,
+            removedRed: normalizeSeal(record.box.lacreVermelhoAtual) && normalizeSeal(record.box.lacreVermelhoAtual) !== record.lacreVermelhoNovo
+              ? normalizeSeal(record.box.lacreVermelhoAtual)
+              : record.lacreVermelhoAnterior,
             appliedYellow: record.lacreAmareloNovo,
             appliedRed: record.lacreVermelhoNovo,
             previousAppliedYellow: previousNewYellow,
